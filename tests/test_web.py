@@ -103,6 +103,9 @@ class WebTest(unittest.TestCase):
         self.assertIn("text/html", cabeceras["Content-Type"])
         self.assertIn("PDF Split Certificates", cuerpo.decode("utf-8"))
         self.assertIn(b"app.js", cuerpo)
+        # Reinicio del proceso tras una ejecución.
+        self.assertIn(b'id="reiniciar"', cuerpo)
+        self.assertIn(b'id="zona-inicio"', cuerpo)
         estado, _, cuerpo = self.pedir("/escritorio?t=" + self.token)
         self.assertEqual(estado, 200)
         self.assertIn(b"PDF Split Certificates", cuerpo)

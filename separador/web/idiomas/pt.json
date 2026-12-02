@@ -167,5 +167,6 @@
   "manual.opciones.b": "Prefixo e sufixo: adicionados ao nome do participante.",
   "manual.opciones.c": "Páginas: por exemplo 1-10,15; vazio processa todas.",
   "manual.carpeta": "Onde são salvos",
-  "manual.carpeta.texto": "Com Escolher PDF, em <nome>_separados junto ao original. Ao arrastar, na pasta de saída mostrada na janela (pode ser alterada)."
+  "manual.carpeta.texto": "Com Escolher PDF, em <nome>_separados junto ao original. Ao arrastar, na pasta de saída mostrada na janela (pode ser alterada).",
+  "accion.reiniciar": "Novo PDF"
 }

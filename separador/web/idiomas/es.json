@@ -167,5 +167,6 @@
   "manual.opciones.b": "Prefijo y sufijo: se añaden al nombre del participante.",
   "manual.opciones.c": "Páginas: por ejemplo 1-10,15; si se deja vacío se procesan todas.",
   "manual.carpeta": "Dónde se guardan",
-  "manual.carpeta.texto": "Con Elegir PDF, en <nombre>_separados junto al original. Si arrastras, en la carpeta de salida que muestra la ventana (se puede cambiar)."
+  "manual.carpeta.texto": "Con Elegir PDF, en <nombre>_separados junto al original. Si arrastras, en la carpeta de salida que muestra la ventana (se puede cambiar).",
+  "accion.reiniciar": "Nuevo PDF"
 }

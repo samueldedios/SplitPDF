@@ -3,6 +3,18 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [4.0.1] - 2026-12-02
+
+### Corregido
+
+- **No había forma clara de volver a empezar** después de una ejecución: el PDF
+  y la tabla de resultados seguían ahí y «Separar certificados» volvía a procesar
+  el mismo archivo. Ahora aparece **«Nuevo PDF»** bajo el botón principal, que
+  limpia la lista, los resultados y la barra, y vuelve a la pantalla de inicio.
+- Al **quitar el PDF** con la X se limpian también los resultados, la barra y el
+  estado (antes quedaban 6 filas y «Listo» colgando detrás de la pantalla de
+  inicio).
+
 ## [4.0] - 2026-12-02
 
 ### Añadido

@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "4.0.1",
+        "fecha": "2026-12-02",
+        "es": [
+            "Botón «Nuevo PDF» para volver a empezar sin cerrar el programa.",
+            "Al quitar el PDF se limpian los resultados y la barra de progreso.",
+        ],
+        "en": [
+            "New “New PDF” button to start over without closing the program.",
+            "Results and progress bar are cleared when the PDF is removed.",
+        ],
+        "pt": [
+            "Novo botão «Novo PDF» para começar de novo sem fechar o programa.",
+            "Os resultados e a barra de progresso são limpos ao remover o PDF.",
+        ],
+    },
+    {
         "version": "4.0",
         "fecha": "2026-12-02",
         "es": [

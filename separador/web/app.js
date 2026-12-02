@@ -284,6 +284,11 @@ function pintarLista() {
   document.body.classList.toggle("vista-inicio", vacio);
   if (vacio) {
     estado.finalizado = false;
+    $("reiniciar").hidden = true;
+    limpiarResultados();
+    $("barra").hidden = true;
+    $("relleno").style.width = "0%";
+    fase("fase.espera");
     marcarPaso(1);
   } else if (!estado.finalizado) {
     marcarPaso(2);
@@ -702,6 +707,7 @@ function conectar() {
   $("misma_carpeta").addEventListener("change", pintarDestino);
   $("abrir-carpeta").addEventListener("click", () => abrirCarpeta($("abrir-carpeta").dataset.carpeta));
   $("procesar").addEventListener("click", alPulsarProcesar);
+  $("reiniciar").addEventListener("click", reiniciar);
   $("revisar").addEventListener("change", () => {
     preferenciasGuardar({ revisar: $("revisar").checked ? "1" : "0" }).catch(() => {});
   });
@@ -822,6 +828,46 @@ async function crearRevisados() {
   await procesar(nombres);
 }
 
+function limpiarResultados() {
+  const cuerpo = $("cuerpo-tabla");
+  cuerpo.textContent = "";
+  const fila = document.createElement("tr");
+  fila.className = "fila-vacia";
+  const celda = document.createElement("td");
+  celda.colSpan = 5;
+  celda.textContent = t("tabla.vacia");
+  fila.append(celda);
+  cuerpo.append(fila);
+  $("resumen-datos").hidden = true;
+  $("avisos").hidden = true;
+  for (const id of ["abrir-carpeta", "descargar-zip", "descargar-csv"]) {
+    $(id).hidden = true;
+  }
+}
+
+function reiniciar() {
+  if (estado.procesando) return;
+  for (const entrada of estado.entradas) {
+    if (entrada.id) {
+      api(`/api/entrada/${entrada.id}`, { method: "DELETE" }).catch(() => {});
+    }
+  }
+  estado.entradas = [];
+  estado.finalizado = false;
+  estado.trabajo = null;
+  if (estado.fuente) { estado.fuente.close(); estado.fuente = null; }
+  limpiarResultados();
+  $("barra").hidden = true;
+  $("relleno").style.width = "0%";
+  $("consola").textContent = t("consola.vacio");
+  $("reiniciar").hidden = true;
+  fase("fase.espera");
+  $("estado").textContent = t("estado.anade");
+  pintarLista();
+  actualizarBoton();
+  marcarPaso(1);
+}
+
 function escuchar(id, paginas) {
   const fuente = new EventSource(`/api/progreso/${id}?t=${encodeURIComponent(estado.token)}`);
   estado.fuente = fuente;
@@ -845,6 +891,7 @@ function escuchar(id, paginas) {
       $("estado").textContent = t("estado.fin", { n: datos.resumen.procesadas });
       estado.finalizado = true;
       marcarPaso(3);
+      $("reiniciar").hidden = false;
       mostrarResultados(datos.resumen);
       mostrarExito(datos.resumen);
     } else if (datos.tipo === "error") {

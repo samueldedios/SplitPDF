@@ -490,3 +490,5 @@ body.vista-inicio .cabecera .sub { display: none; }
 body { display: flex; flex-direction: column; }
 .app { flex: 1 1 auto; }
 .pie { flex: 0 0 auto; }
+.boton-ancho { width: 100%; }
+.accion .boton-secundario { min-height: 34px; }

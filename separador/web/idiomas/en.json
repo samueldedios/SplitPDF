@@ -167,5 +167,6 @@
   "manual.opciones.b": "Prefix and suffix: added to the participant's name.",
   "manual.opciones.c": "Pages: for example 1-10,15; leave empty to process all.",
   "manual.carpeta": "Where files are saved",
-  "manual.carpeta.texto": "With Choose PDF, in <name>_separados next to the original. When dropping, in the output folder shown in the window (it can be changed)."
+  "manual.carpeta.texto": "With Choose PDF, in <name>_separados next to the original. When dropping, in the output folder shown in the window (it can be changed).",
+  "accion.reiniciar": "New PDF"
 }
