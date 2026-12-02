@@ -3,6 +3,21 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.7] - 2026-12-02
+
+### Añadido
+
+- **Portugués**: la interfaz está ahora en español, inglés y portugués, con
+  detección del idioma del sistema y selector en la cabecera. Nuevo catálogo
+  `separador/web/idiomas/pt.json`, textos de error y novedades en portugués.
+- **README en tres idiomas** (`README.md`, `README.en.md`, `README.pt.md`) con
+  selector de idioma en la cabecera de cada uno.
+
+### Cambios
+
+- El idioma se recuerda por origen y se puede cambiar en caliente; los mensajes
+  técnicos del servidor siguen en español.
+
 ## [3.6] - 2026-12-02
 
 ### Añadido

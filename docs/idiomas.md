@@ -1,15 +1,16 @@
 # Idiomas
 
-La interfaz gráfica está disponible en **español** e **inglés**. El idioma se
-elige solo (según el idioma del sistema) y puede cambiarse en cualquier momento
-desde el selector de la cabecera.
+La interfaz gráfica está disponible en **español**, **inglés** y **portugués**.
+El idioma se elige solo (según el idioma del sistema) y puede cambiarse en
+cualquier momento desde el selector de la cabecera.
 
 ## 1. Cómo funciona
 
 ```
 separador/web/idiomas/
 ├── es.json    catálogo completo en español (idioma de referencia)
-└── en.json    catálogo completo en inglés
+├── en.json    catálogo completo en inglés
+└── pt.json    catálogo completo en portugués
 ```
 
 - `app.js` carga `idiomas/<código>.json` al arrancar (petición `GET` a
@@ -36,8 +37,9 @@ interfaz mantiene el texto original del HTML y sigue funcionando.
 ## 3. Añadir un idioma
 
 1. Copia `separador/web/idiomas/es.json` a `<código>.json` (por ejemplo
-   `pt.json`) y traduce los valores. **No cambies las claves.**
-2. Añade el código a `IDIOMAS` en `separador/web/servidor.py`.
+   `fr.json`) y traduce los valores. **No cambies las claves.**
+2. Añade el código a `IDIOMAS` en `separador/web/servidor.py` y en
+   `separador/web/app.js`.
 3. Añade la opción al selector de `separador/web/index.html`:
 
    ```html

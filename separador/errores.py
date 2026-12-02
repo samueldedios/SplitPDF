@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-IDIOMAS = ("es", "en")
+IDIOMAS = ("es", "en", "pt")
 
 # codigo -> {idioma: (titulo, causa, solucion)}
 TEXTOS = {
@@ -20,14 +20,20 @@ TEXTOS = {
         "en": ("The PDF is protected",
                "The file is password-protected or encrypted, so its content cannot be read.",
                "Open it and remove the protection (Print > “Microsoft Print to PDF”) or unlock it and try again."),
+        "pt": ("O PDF está protegido",
+               "O arquivo tem senha ou criptografia, por isso o conteúdo não pode ser lido.",
+               "Abra e remova a proteção (Imprimir > «Microsoft Print to PDF») ou desbloqueie e tente novamente."),
     },
     "pdf_invalido": {
         "es": ("El archivo no es un PDF válido",
-               "El contenido no parece un PDF o está dañado a medias.",
-               "Comprueba que el archivo abre en un lector de PDF y, si está dañado, vuelve a descargarlo o expórtalo de nuevo."),
+               "El contenido no parece un PDF o está dañado.",
+               "Comprueba que abre en un lector de PDF; si está dañado, vuelve a descargarlo o expórtalo de nuevo."),
         "en": ("The file is not a valid PDF",
-               "The content does not look like a PDF or it is partially damaged.",
-               "Check that the file opens in a PDF reader; if it is damaged, download or export it again."),
+               "The content does not look like a PDF or it is damaged.",
+               "Check that it opens in a PDF reader; if damaged, download or export it again."),
+        "pt": ("O arquivo não é um PDF válido",
+               "O conteúdo não parece um PDF ou está danificado.",
+               "Verifique se abre em um leitor de PDF; se estiver danificado, baixe ou exporte novamente."),
     },
     "sin_texto": {
         "es": ("No se encontró texto en el PDF",
@@ -36,6 +42,9 @@ TEXTOS = {
         "en": ("No text found in the PDF",
                "The PDF looks scanned (images only) or the name is drawn as an image.",
                "Provide a name list with --nombres, or point to the text with --patron or --linea."),
+        "pt": ("Nenhum texto encontrado no PDF",
+               "O PDF parece digitalizado (somente imagens) ou o nome está desenhado como imagem.",
+               "Passe uma lista de nomes com --nombres ou indique o texto com --patron ou --linea."),
     },
     "permisos": {
         "es": ("No se pudo guardar",
@@ -44,6 +53,9 @@ TEXTOS = {
         "en": ("Could not save",
                "The destination folder is not writable (permissions, read-only drive, or file in use).",
                "Choose another folder with -o, close the PDF if it is open, or move the file to your own folder."),
+        "pt": ("Não foi possível salvar",
+               "A pasta de destino não permite gravação (permissões, unidade somente leitura ou arquivo aberto).",
+               "Escolha outra pasta com -o, feche o PDF se estiver aberto ou mova o arquivo para uma pasta sua."),
     },
     "no_encontrado": {
         "es": ("No se encontró el archivo",
@@ -52,6 +64,9 @@ TEXTOS = {
         "en": ("File not found",
                "The given path does not exist or was moved.",
                "Check the path and drag the PDF onto the program again."),
+        "pt": ("Arquivo não encontrado",
+               "O caminho informado não existe ou foi movido.",
+               "Verifique o caminho e arraste o PDF novamente para o programa."),
     },
     "puerto": {
         "es": ("No se pudo abrir el puerto",
@@ -60,6 +75,9 @@ TEXTOS = {
         "en": ("Could not open the port",
                "Another instance of the program (or another app) is using that port.",
                "Use --puerto 0 to pick a free one, or close the other instance."),
+        "pt": ("Não foi possível abrir a porta",
+               "Outra instância do programa (ou outro aplicativo) está usando essa porta.",
+               "Use --puerto 0 para escolher uma livre ou feche a outra instância."),
     },
     "limite": {
         "es": ("El archivo es demasiado grande",
@@ -68,6 +86,9 @@ TEXTOS = {
         "en": ("The file is too large",
                "It exceeds the 300 MB per PDF limit of the interface.",
                "Split it into parts or process it from the command line, which has no such limit."),
+        "pt": ("O arquivo é muito grande",
+               "Ultrapassa o limite de 300 MB por PDF da interface.",
+               "Divida em partes ou processe pela linha de comando, que não tem esse limite."),
     },
     "idioma": {
         "es": ("No se pudo cargar el idioma",
@@ -76,6 +97,9 @@ TEXTOS = {
         "en": ("Could not load the language",
                "The interface translation file was not found.",
                "The program stays in Spanish. Reinstall or download the version again."),
+        "pt": ("Não foi possível carregar o idioma",
+               "O arquivo de tradução da interface não foi encontrado.",
+               "O programa continua em espanhol. Reinstale ou baixe a versão novamente."),
     },
     "generico": {
         "es": ("Algo salió mal",
@@ -84,6 +108,9 @@ TEXTOS = {
         "en": ("Something went wrong",
                "The program could not complete the operation.",
                "Try again. If it keeps happening, copy the technical detail and open an issue."),
+        "pt": ("Algo deu errado",
+               "O programa não conseguiu concluir a operação.",
+               "Tente novamente. Se continuar, copie o detalhe técnico e abra uma issue."),
     },
 }
 

@@ -275,11 +275,11 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--acento); ou
 
 .tabla-envoltura { overflow: auto; min-height: 0; flex: 1 1 auto; border: 1px solid var(--borde); border-radius: var(--radio-chico); }
 .tabla { width: 100%; border-collapse: collapse; font-size: .78rem; table-layout: fixed; }
-.tabla th:nth-child(1) { width: 34%; }
-.tabla th:nth-child(2) { width: 24%; }
-.tabla th:nth-child(3) { width: 18%; }
-.tabla th:nth-child(4) { width: 9%; }
-.tabla th:nth-child(5) { width: 15%; }
+.tabla th:nth-child(1) { width: 31%; }
+.tabla th:nth-child(2) { width: 22%; }
+.tabla th:nth-child(3) { width: 16%; }
+.tabla th:nth-child(4) { width: 14%; }
+.tabla th:nth-child(5) { width: 17%; }
 .tabla td { overflow: hidden; text-overflow: ellipsis; }
 .tabla th, .tabla td { text-align: left; padding: .42rem .6rem; border-bottom: 1px solid var(--borde); white-space: nowrap; }
 .tabla th {

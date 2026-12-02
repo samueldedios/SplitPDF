@@ -115,7 +115,7 @@ class WebTest(unittest.TestCase):
             self.assertTrue(cuerpo)
 
     def test_idiomas(self):
-        for codigo in ("es", "en"):
+        for codigo in ("es", "en", "pt"):
             estado, cabeceras, cuerpo = self.pedir("/idiomas/%s.json" % codigo)
             self.assertEqual(estado, 200, codigo)
             self.assertIn("application/json", cabeceras["Content-Type"])
@@ -127,10 +127,13 @@ class WebTest(unittest.TestCase):
 
     def test_catalogos_completos(self):
         carpeta = RAIZ / "separador" / "web" / "idiomas"
-        es = json.loads((carpeta / "es.json").read_text(encoding="utf-8"))
-        en = json.loads((carpeta / "en.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(es), sorted(en))
-        self.assertGreater(len(es), 50)
+        catalogos = {codigo: json.loads((carpeta / (codigo + ".json")).read_text(encoding="utf-8"))
+                     for codigo in ("es", "en", "pt")}
+        claves = {codigo: sorted(datos) for codigo, datos in catalogos.items()}
+        self.assertEqual(claves["es"], claves["en"])
+        self.assertEqual(claves["es"], claves["pt"])
+        self.assertGreater(len(claves["es"]), 50)
+        self.assertTrue(all(catalogos[codigo] for codigo in catalogos))
 
     def test_version(self):
         estado, _, cuerpo = self.pedir("/api/version", token=False)

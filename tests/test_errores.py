@@ -32,7 +32,10 @@ class ErroresTest(unittest.TestCase):
     def test_idiomas(self):
         es = explicar(PDFCifrado("x"), "es")
         en = explicar(PDFCifrado("x"), "en")
+        pt = explicar(PDFCifrado("x"), "pt")
         self.assertNotEqual(es.causa, en.causa)
+        self.assertNotEqual(es.causa, pt.causa)
+        self.assertNotEqual(en.causa, pt.causa)
         # un idioma desconocido cae en español
         otro = explicar(PDFCifrado("x"), "fr")
         self.assertEqual(otro.causa, es.causa)
@@ -41,8 +44,9 @@ class ErroresTest(unittest.TestCase):
         for codigo, textos in TEXTOS.items():
             self.assertIn("es", textos, codigo)
             self.assertIn("en", textos, codigo)
-            self.assertEqual(len(textos["es"]), 3, codigo)
-            self.assertEqual(len(textos["en"]), 3, codigo)
+            self.assertIn("pt", textos, codigo)
+            for idioma in ("es", "en", "pt"):
+                self.assertEqual(len(textos[idioma]), 3, "%s/%s" % (codigo, idioma))
 
 
 class NovedadesTest(unittest.TestCase):

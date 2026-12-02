@@ -42,7 +42,7 @@ TIPOS = {
     ".png": "image/png",
     ".ico": "image/x-icon",
 }
-IDIOMAS = ("es", "en")
+IDIOMAS = ("es", "en", "pt")
 
 
 def carpeta_de_trabajo() -> Path:

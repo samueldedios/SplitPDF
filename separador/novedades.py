@@ -7,6 +7,25 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.7",
+        "fecha": "2026-12-02",
+        "es": [
+            "Interfaz en español, inglés y portugués.",
+            "README en los tres idiomas, con selector de idioma.",
+            "El idioma se detecta del sistema y se cambia en la cabecera.",
+        ],
+        "en": [
+            "Interface in Spanish, English and Portuguese.",
+            "README in all three languages, with a language switcher.",
+            "The language is detected from the system and can be changed in the header.",
+        ],
+        "pt": [
+            "Interface em espanhol, inglês e português.",
+            "README nos três idiomas, com seletor de idioma.",
+            "O idioma é detectado do sistema e pode ser alterado no cabeçalho.",
+        ],
+    },
+    {
         "version": "3.6",
         "fecha": "2026-12-02",
         "es": [
@@ -16,6 +35,10 @@ NOVEDADES = [
         "en": [
             "New “About” in the footer: license, what it works with, and author details.",
             "It also opens with .../#acerca.",
+        ],
+        "pt": [
+            "Novo «Sobre» no rodapé: licença, com o que funciona e dados do autor.",
+            "Também abre com .../#acerca.",
         ],
     },
     {
@@ -30,6 +53,11 @@ NOVEDADES = [
             "The welcome window no longer reappears on every launch.",
             "The preference is stored on the computer, not in the browser.",
             "It can be closed with the button, Esc, or by clicking outside.",
+        ],
+        "pt": [
+            "A janela de boas-vindas não reaparece mais a cada início.",
+            "A preferência é salva no computador, não no navegador.",
+            "Pode fechar com o botão, com Esc ou clicando fora.",
         ],
     },
     {
@@ -47,6 +75,12 @@ NOVEDADES = [
             "A single window: the console no longer appears when opening the app.",
             "The final summary is also shown in a window.",
         ],
+        "pt": [
+            "Janela de boas-vindas com a versão e estas mudanças.",
+            "Avisos de erro que explicam a causa e como resolver.",
+            "Uma única janela: o console não aparece mais ao abrir o programa.",
+            "O resumo final também é mostrado em uma janela.",
+        ],
     },
     {
         "version": "3.4",
@@ -61,10 +95,15 @@ NOVEDADES = [
             "Custom icon in the window, the executable and the interface.",
             "Portable folder version, without self-extraction.",
         ],
+        "pt": [
+            "Novo nome: PDF Split Certificates.",
+            "Ícone próprio na janela, no executável e na interface.",
+            "Versão portátil em pasta, sem autoextração.",
+        ],
     },
 ]
 
-_IDIOMAS = ("es", "en")
+_IDIOMAS = ("es", "en", "pt")
 
 
 def novedades(idioma: str = "es", version: str = "") -> dict:

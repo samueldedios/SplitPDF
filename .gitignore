@@ -17,3 +17,7 @@ PDF-Split_Certificates.app/
 # Carpetas y registros que genera el programa
 *_separados/
 _registro.csv
+
+# Temporales de pruebas y capturas
+.tmp-*/
+dist/capturas/

@@ -9,6 +9,12 @@
   <img src="https://img.shields.io/badge/plataforma-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Windows, macOS y Linux">
 </p>
 
+<p align="center">
+  <b>Español</b> ·
+  <a href="README.en.md">English</a> ·
+  <a href="README.pt.md">Português</a>
+</p>
+
 # PDF Split Certificates
 
 Convierte un PDF con un certificado por página en **un PDF por participante**,
@@ -23,8 +29,8 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
   una sola pantalla. Si no hay motor compatible, se abre en el navegador.
 - **Guarda junto al PDF original**: por defecto crea `<nombre>_separados` en la
   misma carpeta del archivo de entrada.
-- **Interfaz en español e inglés**, con detección del idioma del sistema y
-  selector en la cabecera (el registro técnico se mantiene en español).
+- **Interfaz en español, inglés y portugués**, con detección del idioma del
+  sistema y selector en la cabecera (el registro técnico se mantiene en español).
 - **Bienvenida y errores explicados**: al estrenar versión aparece una ventana
   con las novedades, y los fallos comunes (PDF cifrado, sin permisos, archivo
   dañado…) muestran la causa y qué hacer.

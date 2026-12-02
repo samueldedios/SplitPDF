@@ -4,7 +4,7 @@
 const params = new URLSearchParams(location.search);
 const MODO = location.pathname.indexOf("/escritorio") === 0 ? "escritorio" : "navegador";
 
-const IDIOMAS = ["es", "en"];
+const IDIOMAS = ["es", "en", "pt"];
 const DINAMICOS = new Set(["estado", "consola", "fase"]);
 
 const estado = {
