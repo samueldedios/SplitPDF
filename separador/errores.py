@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Explicaciones de los errores más comunes.
 
 La idea es que el usuario sepa **por qué** falló y **qué hacer**, no solo que

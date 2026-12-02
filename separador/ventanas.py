@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Ventanas nativas de aviso, sin dependencias.
 
 Se usan cuando no hay interfaz web: al terminar un proceso por consola y para

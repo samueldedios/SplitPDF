@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Novedades que muestra la ventana de bienvenida.
 
 Un solo sitio para el texto: lo usa la interfaz web (`/api/novedades`) y la

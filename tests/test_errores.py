@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Pruebas de las explicaciones de error y de las novedades."""
 import sys
 import unittest
