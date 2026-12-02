@@ -3,6 +3,24 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.8] - 2026-12-02
+
+### Añadido
+
+- **Arrastrar y soltar en la ventana**: antes se ignoraba con un aviso; ahora
+  los PDF se añaden soltándolos sobre la zona (se suben al servidor local y el
+  resultado se descarga en ZIP; para guardar junto al original sigue estando
+  «Elegir PDF»).
+- **Popup de éxito al terminar**: ventana con **check verde**, número de PDF y
+  páginas, tiempo, tamaño y carpeta, con botón para **abrir la carpeta** (modo
+  ventana con rutas locales) o **descargar el ZIP**.
+
+### Cambios
+
+- El popup reutiliza el mismo diálogo accesible (se cierra con Cerrar, `Esc` o
+  pulsando fuera).
+- Nuevas claves de traducción en español, inglés y portugués.
+
 ## [3.7.1] - 2026-12-02
 
 ### Corregido

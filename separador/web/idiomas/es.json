@@ -13,7 +13,7 @@
   "zona.titulo": "Arrastra los PDF aquí",
   "zona.elegir": "Elegir PDF…",
   "zona.ayuda": "o haz clic para elegirlos · varios a la vez",
-  "zona.ayuda_escritorio": "se guardan junto al PDF original · varios a la vez",
+  "zona.ayuda_escritorio": "arrastra aquí o pulsa para elegirlos · varios a la vez",
   "zona.aria": "Elegir los PDF de certificados",
   "lista.vacia": "Todavía no has añadido ningún PDF.",
   "lista.subiendo": "Subiendo…",
@@ -119,5 +119,9 @@
   "acerca.funciona_texto": "Python 3.8 o superior y solo su biblioteca estándar: el motor PDF es propio y la interfaz es HTML/CSS/JS sin frameworks. El ejecutable se empaqueta con PyInstaller y la ventana propia usa el motor web del sistema (Edge, Chrome, Chromium o Brave). No se conecta a internet ni recopila datos.",
   "acerca.autor": "Autor",
   "acerca.autor_texto": "samueldedios · github.com/samueldedios/SplitPDF",
-  "acerca.derechos": "© 2026 samueldedios. Software libre, sin garantías."
+  "acerca.derechos": "© 2026 samueldedios. Software libre, sin garantías.",
+  "exito.titulo": "¡Listo!",
+  "exito.resumen": "{pdfs} PDF generados · {paginas} páginas",
+  "exito.tiempo": "{segundos} s",
+  "exito.descargar_zip": "Descargar ZIP"
 }

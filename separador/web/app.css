@@ -352,6 +352,9 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--acento); ou
 .dialogo-cuerpo pre {
   padding: .5rem .6rem; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
+.dialogo-icono { display: flex; justify-content: center; }
+.dialogo-icono svg { width: 52px; height: 52px; }
+.dialogo-icono[hidden] { display: none; }
 .dialogo-acciones {
   display: flex; justify-content: flex-end; gap: 8px; flex: none;
 }

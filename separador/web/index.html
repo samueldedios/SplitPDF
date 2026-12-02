@@ -169,9 +169,11 @@
 <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
 
 <dialog id="dialogo" class="dialogo" aria-labelledby="dlg-titulo">
+  <div id="dlg-icono" class="dialogo-icono" hidden></div>
   <h2 id="dlg-titulo" class="dialogo-titulo"></h2>
   <div id="dlg-cuerpo" class="dialogo-cuerpo"></div>
   <div class="dialogo-acciones">
+    <button type="button" id="dlg-extra" class="boton-secundario" hidden></button>
     <button type="button" id="dlg-ok" class="boton-principal" data-i18n="dlg.cerrar">Cerrar</button>
   </div>
 </dialog>

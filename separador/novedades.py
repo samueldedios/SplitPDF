@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.8",
+        "fecha": "2026-12-02",
+        "es": [
+            "Arrastra y suelta los PDF sobre la ventana para añadirlos.",
+            "Al terminar, un resumen con check verde y botón para abrir la carpeta o descargar el ZIP.",
+        ],
+        "en": [
+            "Drag and drop the PDFs onto the window to add them.",
+            "When finished, a summary with a green check and a button to open the folder or download the ZIP.",
+        ],
+        "pt": [
+            "Arraste e solte os PDFs na janela para adicioná-los.",
+            "Ao terminar, um resumo com check verde e botão para abrir a pasta ou baixar o ZIP.",
+        ],
+    },
+    {
         "version": "3.7.1",
         "fecha": "2026-12-02",
         "es": [

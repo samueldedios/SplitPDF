@@ -13,7 +13,7 @@
   "zona.titulo": "Drop the PDFs here",
   "zona.elegir": "Choose PDFs…",
   "zona.ayuda": "or click to choose · several at once",
-  "zona.ayuda_escritorio": "saved next to the original PDF · several at once",
+  "zona.ayuda_escritorio": "drop here or click to choose · several at once",
   "zona.aria": "Choose the certificate PDFs",
   "lista.vacia": "You haven't added any PDFs yet.",
   "lista.subiendo": "Uploading…",
@@ -119,5 +119,9 @@
   "acerca.funciona_texto": "Python 3.8 or newer and only its standard library: the PDF engine is built in and the interface is plain HTML/CSS/JS without frameworks. The executable is packaged with PyInstaller and the app window uses the system web engine (Edge, Chrome, Chromium or Brave). It does not connect to the internet or collect data.",
   "acerca.autor": "Author",
   "acerca.autor_texto": "samueldedios · github.com/samueldedios/SplitPDF",
-  "acerca.derechos": "© 2026 samueldedios. Free software, no warranty."
+  "acerca.derechos": "© 2026 samueldedios. Free software, no warranty.",
+  "exito.titulo": "Done!",
+  "exito.resumen": "{pdfs} PDFs generated · {paginas} pages",
+  "exito.tiempo": "{segundos} s",
+  "exito.descargar_zip": "Download ZIP"
 }

@@ -143,8 +143,30 @@ async function api(ruta, opciones = {}) {
 }
 
 // --- diálogos (bienvenida y errores) ---------------------------------------
-function abrirDialogo(titulo, bloques, boton) {
+const ICONO_OK = '<svg viewBox="0 0 48 48" role="img" aria-hidden="true">'
+  + '<circle cx="24" cy="24" r="21" fill="#16a34a"/>'
+  + '<path d="M14 24.5l6.6 6.6L34.5 17" fill="none" stroke="#fff" stroke-width="4.2" '
+  + 'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function abrirDialogo(titulo, bloques, boton, opciones = {}) {
   const dialogo = $("dialogo");
+  const icono = $("dlg-icono");
+  if (opciones.icono) {
+    icono.innerHTML = ICONO_OK;
+    icono.hidden = false;
+  } else {
+    icono.hidden = true;
+    icono.textContent = "";
+  }
+  const extra = $("dlg-extra");
+  if (opciones.extra) {
+    extra.textContent = opciones.extra.texto;
+    extra.hidden = false;
+    extra.onclick = () => { opciones.extra.accion(); };
+  } else {
+    extra.hidden = true;
+    extra.onclick = null;
+  }
   $("dlg-titulo").textContent = titulo;
   const cuerpo = $("dlg-cuerpo");
   cuerpo.textContent = "";
@@ -439,6 +461,30 @@ function fase(clave, clase) {
   el.className = "fase" + (clase ? " " + clase : "");
 }
 
+function mostrarExito(resumen) {
+  const bloques = [{
+    p: t("exito.resumen", { pdfs: resumen.generados, paginas: resumen.paginas }),
+  }];
+  const detalle = [];
+  if (resumen.segundos) detalle.push(t("exito.tiempo", { segundos: resumen.segundos.toFixed(1) }));
+  if (resumen.peso_total) detalle.push(formatear(resumen.peso_total));
+  if (detalle.length) bloques.push({ p: detalle.join(" · ") });
+  if (resumen.local && resumen.carpeta) {
+    bloques.push({ p: t("resumen.guardado", { carpeta: resumen.carpeta }) });
+  }
+  let extra = null;
+  if (resumen.local && resumen.carpeta) {
+    const carpeta = resumen.carpeta;
+    extra = { texto: t("accion.abrir_carpeta"), accion: () => abrirCarpeta(carpeta) };
+  } else if (resumen.id) {
+    extra = {
+      texto: t("exito.descargar_zip"),
+      accion: () => window.open(`/api/zip/${resumen.id}?t=${encodeURIComponent(estado.token)}`, "_blank"),
+    };
+  }
+  abrirDialogo(t("exito.titulo"), bloques, t("dlg.cerrar"), { icono: true, extra });
+}
+
 function filaTabla(fila, indice, resumen) {
   const tr = document.createElement("tr");
 
@@ -559,12 +605,16 @@ function conectar() {
     zona.addEventListener(evento, (e) => { e.preventDefault(); zona.classList.remove("arrastrando"); });
   }
   zona.addEventListener("drop", (e) => {
-    if (MODO === "escritorio") { aviso(t("aviso.arrastra_escritorio")); return; }
-    if (e.dataTransfer) subirArchivos(e.dataTransfer.files);
+    // En la ventana el archivo se sube al servidor local y se entrega en ZIP
+    // (el navegador no expone la ruta real); para guardar junto al original
+    // está «Elegir PDF».
+    if (estado.procesando) return;
+    if (e.dataTransfer && e.dataTransfer.files.length) subirArchivos(e.dataTransfer.files);
   });
 
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
   $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
+  $("dlg-extra").addEventListener("click", () => $("dialogo").close());
   $("acerca").addEventListener("click", mostrarAcerca);
   $("dlg-ok").addEventListener("click", () => $("dialogo").close());
   // Cerrar al pulsar fuera de la tarjeta (Esc ya lo cierra de forma nativa).
@@ -658,6 +708,7 @@ function escuchar(id, paginas) {
       fase("fase.completado", "lista");
       $("estado").textContent = t("estado.fin", { n: datos.resumen.procesadas });
       mostrarResultados(datos.resumen);
+      mostrarExito(datos.resumen);
     } else if (datos.tipo === "error") {
       terminar();
       fase("fase.error", "error");
