@@ -1,0 +1,51 @@
+name: compilar
+
+# Compila la versión portable en Windows, macOS y Linux.
+# PyInstaller no puede compilar para otro sistema: por eso se usa una matriz.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  compilar:
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            nombre: windows-x64
+          - os: macos-14
+            nombre: macos-arm64
+          - os: macos-13
+            nombre: macos-x64
+          - os: ubuntu-22.04
+            nombre: linux-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar tkinter (solo Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+
+      - name: Comprobar que el programa arranca
+        run: python separar_certificados.py --version
+
+      - name: Instalar PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Compilar
+        run: python build.py
+
+      - name: Publicar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: separar-certificados-${{ matrix.nombre }}
+          path: dist/*
+          if-no-files-found: error

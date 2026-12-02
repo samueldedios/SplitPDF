@@ -1,0 +1,19 @@
+# Archivos generados al compilar o al instalar
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Ejecutables y salidas de prueba
+*.spec
+Separar certificados.exe
+Separar certificados.app/
+*.tar.gz
+.tmp/
+
+# Carpetas y registros que genera el programa
+*_separados/
+_registro.csv

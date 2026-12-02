@@ -78,6 +78,7 @@ pdf-split-certificates a.pdf b.pdf --lista-envio lista.csv
 | [docs/ejecutables.md](docs/ejecutables.md) | Compilar y publicar en Windows, macOS y Linux; firma y antivirus |
 | [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
+| [historico/](historico/README.md) | Código congelado de las versiones 2.0 – 3.1 (paquetes completos en la versión «Archivo histórico») |
 | [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo proponer cambios y reportar fallos |
 

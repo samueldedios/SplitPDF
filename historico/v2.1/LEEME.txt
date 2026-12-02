@@ -1,0 +1,254 @@
+﻿SEPARAR CERTIFICADOS 2.1
+========================
+Un PDF por participante, con su nombre en el archivo.
+Funciona en Windows, macOS y Linux.
+
+FORMAS DE USO (elige una)
+  Windows  A) "Separar certificados.exe"  -> PORTABLE, NO necesita Python.
+           B) "Separar certificados.bat" + "separar_certificados.py" -> con Python 3.8+.
+  macOS    C) "Separar certificados.command"  (o: python3 separar_certificados.py)
+  Linux    D) "separar_certificados.sh"       (o: python3 separar_certificados.py)
+  Todos    E) pipx install .   -> comando "separar-certificados" en la terminal.
+
+QUÉ HACE
+  Toma un PDF con un certificado por página y genera un PDF por persona,
+  nombrando cada archivo con el nombre del participante.
+
+REQUISITOS
+  - Windows 10 u 11, macOS 11+ o Linux de 64 bits.
+  - Con el .exe: nada más (no instala, no requiere permisos de administrador).
+  - Con el .bat/.py: Python 3.8 o superior (https://www.python.org/downloads/),
+    marcando la casilla "Add Python to PATH" al instalarlo (en Windows).
+  - En Linux, además, el paquete de la ventana de diálogo:
+      Debian/Ubuntu:  sudo apt install python3 python3-tk
+      Fedora:         sudo dnf install python3 python3-tkinter
+      Arch:           sudo pacman -S python tk
+    (sin tkinter igual funciona: pide la ruta del PDF por consola)
+  - En macOS, Python de python.org o Homebrew ya incluye tkinter.
+
+USO CON EL .EXE (3 pasos)
+  1. Copia "Separar certificados.exe" donde quieras (Escritorio, USB, OneDrive...).
+  2. Arrastra el PDF sobre el .exe (puedes arrastrar varios a la vez).
+     Si haces doble clic sin arrastrar, se abre una ventana para elegir el PDF.
+  3. Se crea la carpeta "<nombre_del_pdf>_separados" junto al PDF, con:
+       - un PDF por participante (nombrado con su nombre)
+       - _registro.csv: página, nombre detectado, archivo y método usado
+     La ventana queda abierta con "Presione Enter para cerrar" para que leas el
+     resumen.
+
+  La primera vez, Windows SmartScreen o tu antivirus pueden pedir confirmación
+  ("Más información" > "Ejecutar de todas formas"). Es normal en ejecutables
+  empaquetados con PyInstaller: no instala nada, no se conecta a internet y no
+  recopila datos.
+
+USO CON EL .BAT (si prefieres no usar el .exe)
+  1. Pon juntos "Separar certificados.bat" y "separar_certificados.py".
+  2. Arrastra el PDF sobre el .bat (o doble clic para elegir el PDF).
+  3. Igual que arriba: carpeta "<nombre_del_pdf>_separados" + _registro.csv.
+
+USO EN macOS
+  1. Pon "Separar certificados.command" junto a "separar_certificados.py".
+  2. La primera vez, dale permiso de ejecución (una sola vez):
+       chmod +x "Separar certificados.command"
+     o haz clic derecho sobre el archivo > Abrir.
+  3. Arrastra el PDF sobre el .command (o doble clic para elegir el PDF).
+  Nota: si macOS avisa que "no se puede abrir porque es de un desarrollador no
+  identificado", usa clic derecho > Abrir, o en Terminal:
+       xattr -d com.apple.quarantine "Separar certificados.command"
+
+USO EN LINUX
+  1. Pon "separar_certificados.sh" junto a "separar_certificados.py".
+  2. chmod +x separar_certificados.sh
+  3. ./separar_certificados.sh certificados.pdf
+     (o arrastra el PDF sobre el .sh si tu gestor de archivos lo permite)
+  En Linux el sistema de archivos distingue mayúsculas de minúsculas; el programa
+  compara los nombres sin distinguirlas para que el resultado sea el mismo que en
+  Windows y macOS, y para que al copiar los PDF a un USB/OneDrive no se pisen.
+
+INSTALAR COMO COMANDO (Windows, macOS y Linux, con Python)
+     pipx install .
+     separar-certificados certificados.pdf --vista-previa
+  (pipx se instala con: python3 -m pip install --user pipx && pipx ensurepath)
+  También sirve:  pip install .   o   python separar_certificados.py ...
+
+COMPILAR TU PROPIO EJECUTABLE EN CADA SISTEMA
+  PyInstaller no puede compilar para otro sistema: hay que ejecutarlo en cada uno.
+     Windows:  py build.py        -> dist\Separar certificados.exe
+     macOS:    python3 build.py   -> dist/Separar certificados
+     Linux:    python3 build.py   -> dist/Separar certificados + .tar.gz
+  Si el proyecto está en GitHub, el flujo .github/workflows/build.yml compila
+  automáticamente en Windows, macOS (Intel y Apple Silicon) y Linux y deja los
+  artefactos en la sección "Actions".
+
+QUÉ SE ADAPTA AUTOMÁTICAMENTE
+  - Largo del nombre: 260 caracteres de ruta en Windows; 255 BYTES por nombre en
+    macOS/Linux (se recorta sin partir tildes ni emojis).
+  - Mayúsculas y forma Unicode (NFC/NFD): se comparan igual en los tres sistemas.
+  - Cómo se abre la carpeta al terminar: Explorador, Finder o el gestor de Linux.
+  - Codificación de la consola: UTF-8 cuando hace falta (idiomas C/POSIX).
+  - Rutas con espacios y tildes, y separador de carpetas de cada sistema.
+
+NOMBRES DE ARCHIVO (lo que cambió)
+  Los archivos NO llevan espacios ni guiones (-). Las palabras se unen con
+  guion bajo (_) y nunca quedan dos "_" seguidos ni al inicio o al final:
+
+     "Otorgado a: MARÍA DE LA CRUZ GÓMEZ"  ->  María_de_la_Cruz_Gómez.pdf
+     "JEAN-PIERRE O'BRIEN"                 ->  Jean_Pierre_OBrien.pdf
+     "Nombre: ANA LUCÍA DEL ÁGUILA ROCA"   ->  Ana_Lucía_del_Águila_Roca.pdf
+     "Otorgado a: JUAN PÉREZ"              ->  Juan_Pérez.pdf
+
+  Detalles:
+   - Espacios, guiones, puntos, comas y / \ : * ? " < > | se convierten en "_".
+   - Los apóstrofos se eliminan (O'Brien -> OBrien).
+   - Si el nombre viene en MAYÚSCULAS se pasa a Tipo Título (María, no MARÍA).
+     Para conservar las mayúsculas: --mayusculas igual
+   - Nombres repetidos: Juan_Pérez.pdf, Juan_Pérez(2).pdf, Juan_Pérez(3).pdf
+   - Página sin nombre detectado: pagina_001.pdf, pagina_002.pdf...
+   - Nombres muy largos se recortan por palabras completas (máx. ~100 letras).
+
+  Otras formas de separar las palabras (opcional):
+     --separador .        ->  María.Pérez.pdf
+     --separador ""       ->  MaríaPérez.pdf      (todo pegado)
+     --sin-acentos        ->  Maria_Perez.pdf     (quita tildes y ñ)
+     --prefijo "Certificado - "  ->  Certificado_María_Pérez.pdf
+     --sufijo " - Taller 2026"   ->  María_Pérez_Taller_2026.pdf
+
+OPCIONES (consola)
+  Con el .py:  py separar_certificados.py ...
+  Con el .exe: "Separar certificados.exe" ...   (mismas opciones, sin poner "py")
+
+  py separar_certificados.py certificados.pdf                  separa todo
+  py separar_certificados.py certificados.pdf --vista-previa    solo muestra los nombres
+  py separar_certificados.py certificados.pdf --debug --vista-previa   muestra el texto leído
+  py separar_certificados.py certificados.pdf -o "D:\Certificados"     carpeta de salida
+  py separar_certificados.py certificados.pdf --paginas 1-10,15        solo esas páginas
+  py separar_certificados.py certificados.pdf --nombres lista.txt      un nombre por página
+  py separar_certificados.py certificados.pdf --patron "otorga a:?\s*(.+)"
+  py separar_certificados.py certificados.pdf --linea 3                usa la 3a línea
+  py separar_certificados.py certificados.pdf --lista-envio lista.csv  CSV para el envío
+  py separar_certificados.py certificados.pdf --sobrescribir           reemplaza PDF existentes
+  py separar_certificados.py certificados.pdf --sin-verificar          más rápido (no revisa)
+  py separar_certificados.py a.pdf b.pdf c.pdf                 varios PDF a la vez
+  py separar_certificados.py --help                            ayuda completa
+
+  Ejemplo con el .exe (desde CMD, en la carpeta donde está):
+  "Separar certificados.exe" certificados.pdf --debug --vista-previa
+
+  Nota: si repites la ejecución sobre la misma carpeta, los archivos existentes
+  no se pisan: se crean como Juan_Pérez(2).pdf. Usa --sobrescribir para reemplazarlos.
+  (Dentro de una misma ejecución, dos personas con el mismo nombre nunca comparten
+  archivo: la segunda queda como (2).)
+
+CÓMO DETECTA EL NOMBRE (en este orden)
+  1. --nombres archivo.txt / .csv: un nombre por página, en orden.
+     También acepta un CSV con columnas "pagina" y "nombre".
+  2. --patron "regex": el grupo 1 de tu expresión regular.
+  3. --linea N: la línea N del texto de la página (mira --debug).
+  4. Automático:
+     a) Busca frases típicas: "Otorgado a", "Se otorga a", "Se otorga el presente
+        certificado a", "Certifica que", "Certificamos que", "Hace constar que",
+        "A favor de", "Nombre:", "Participante:", "Awarded to", "Certifies that"...
+        El nombre puede estar en la misma línea, en la siguiente o en la anterior
+        (y une nombres partidos en dos renglones).
+     b) Si no hay frase clave, elige el texto MÁS GRANDE de la página que
+        parezca un nombre de persona (en un certificado el nombre es lo más grande).
+     c) Descarta títulos, nombres de instituciones, fechas, cursos y textos de
+        "certificado de participación".
+     d) Quita los tratamientos del nombre: Dr., Dra., Ing., Lic., Rev., Pr., Ps.,
+        Pastor, Padre, Hermano, Obispo, Monseñor, Sr., Sra., Don, Doña...
+        ("Rev. Julián Ruiz Rueda" -> Julián_Ruiz_Rueda.pdf)
+     e) Si el nombre está en un campo de formulario (AcroForm) lo usa primero.
+     f) Entiende las capas de texto invisibles de Canva/Illustrator y los nombres
+        partidos en trozos ("Ar" + "evalo" -> Arevalo).
+
+  Para ver exactamente qué lee cada página:
+     py separar_certificados.py certificados.pdf --debug --vista-previa
+
+INTEGRACIÓN CON "ENVIAR CERTIFICADOS"
+  Con --lista-envio lista.csv se crea un CSV con las columnas
+  Correo;Nombre;Archivo, listo para el script de envío por Outlook:
+  solo falta completar la columna Correo en Excel.
+
+     py separar_certificados.py certificados.pdf --lista-envio lista.csv
+
+LÍMITES
+  - PDF escaneado (solo imagen): no hay texto que leer. Usa --nombres lista.txt.
+  - PDF con contraseña/cifrado: quítala antes
+    (abrir el PDF > Imprimir > "Microsoft Print to PDF").
+  - Nombre dibujado como imagen o convertido a contornos: no se puede leer;
+    usa --nombres, --patron o --linea.
+
+PROBLEMAS Y SOLUCIONES
+  "No se encontro Python 3"
+      Instala Python desde python.org marcando "Add Python to PATH" y reinicia.
+  Casi todo sale como pagina_001.pdf...
+      Mira el texto real con --debug --vista-previa y usa --nombres, --patron
+      o --linea. Si el PDF es escaneado, no tiene texto: usa --nombres.
+  "El PDF está cifrado/protegido"
+      Quita la protección (Imprimir > Microsoft Print to PDF) y vuelve a intentarlo.
+  El sistema donde subo los PDF no acepta tildes
+      Usa --sin-acentos.
+  Quiero "Juan-Perez.pdf" (con guion)
+      No se genera con guiones (esa era la regla); usa --separador . o "".
+  La ventana se cierra muy rápido
+      No cierres la ventana: al final espera una tecla (pause) y muestra el resumen.
+
+CÓMO FUNCIONA POR DENTRO (resumen técnico)
+  - Lector y escritor de PDF propio, solo con la biblioteca estándar: lee la
+    tabla xref clásica, xref en stream, objetos comprimidos (ObjStm) y, si el
+    archivo está dañado, reconstruye el índice escaneando los objetos.
+  - Extrae el texto del flujo de contenido (Tj, TJ, posiciones, fuentes
+    simples con Differences y fuentes Type0 con ToUnicode) y también de los
+    campos de formulario (AcroForm), donde Word/Adobe suelen poner el nombre.
+  - Cada página se guarda como un PDF independiente que conserva el contenido
+    y sus recursos (fuentes, imágenes, formularios), con su propio xref.
+  - Después de escribir, cada PDF se vuelve a leer para comprobar que abre y
+    tiene una sola página con el mismo texto (se puede omitir con --sin-verificar).
+
+CAMBIOS DE LA VERSIÓN 2.0
+  - Nombres de archivo sin espacios ni guiones: todo unido con "_".
+  - Quita apóstrofos, limpia caracteres prohibidos y evita nombres reservados
+    de Windows (CON, PRN, AUX...).
+  - Mayúsculas inteligentes: MAYÚSCULAS -> Tipo Título; modos igual/titulo/mayus.
+  - Detección mucho mejor: más frases clave, unión de nombres partidos en dos
+    renglones, descarte de instituciones/títulos/fechas, elección del texto
+    más grande cuando no hay frase clave y quita de tratamientos (Rev., Pr., Ps.,
+    Pastor, Dr., Ing., don/doña...).
+  - Entiende las capas de texto invisibles (Canva, Illustrator, PDF/A) y no
+    inventa espacios donde el texto está partido en trozos.
+  - Lee el nombre de campos de formulario (AcroForm) y de fuentes Type0 con
+    ToUnicode; soporta filtros LZW y RunLength.
+  - Verifica cada PDF generado (1 página, mismo texto) y avisa si algo falla.
+  - Varios PDF a la vez, --paginas, --lista-envio, --sobrescribir, --separador,
+    --sin-acentos, --version.
+  - .bat más robusto: UTF-8 (tildes correctas), varios archivos arrastrados,
+    mensajes claros si falta Python.
+  - Recorte de nombres según el largo de la ruta (evita el límite de 260).
+  - Versión .exe portable (un solo archivo, sin Python, con icono y datos de
+    versión) generada con PyInstaller. Mismo comportamiento que el .py.
+
+CAMBIOS DE LA VERSIÓN 2.1 (multiplataforma)
+  - El mismo programa funciona en Windows, macOS y Linux.
+  - Lanzadores nuevos: "Separar certificados.command" (macOS) y
+    "separar_certificados.sh" (Linux).
+  - Nombres de archivo adaptados al sistema: 260 caracteres de ruta en Windows y
+    255 bytes por nombre en macOS/Linux (antes se recortaba solo por caracteres).
+  - Comparación de nombres sin distinguir mayúsculas ni forma Unicode, para que
+    el resultado sea idéntico en los tres sistemas y no se pisen al copiar.
+  - Abre la carpeta con Explorador / Finder / xdg-open según el sistema.
+  - Consola en UTF-8 cuando el sistema usa idiomas C/POSIX; aviso claro si falta
+    tkinter en Linux.
+  - pyproject.toml (pipx/pip install) y build.py + GitHub Actions para compilar
+    en cada sistema.
+
+ARCHIVOS
+  Separar certificados.exe        versión portable para Windows, sin Python
+  Separar certificados.bat        lanzador Windows con Python
+  Separar certificados.command    lanzador macOS
+  separar_certificados.sh         lanzador Linux
+  separar_certificados.py         el programa (solo biblioteca estándar)
+  pyproject.toml                  para instalar con pipx/pip
+  build.py                        compila el ejecutable en el sistema actual
+  assets/                         icono y datos de versión del ejecutable
+  .github/workflows/build.yml     compila en Windows, macOS y Linux (GitHub Actions)
+  LEEME.txt                       este archivo

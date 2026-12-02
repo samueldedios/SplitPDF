@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "separar-certificados"
+dynamic = ["version"]
+description = "Separa un PDF de certificados en un PDF por participante, nombrando cada archivo con el nombre de la persona"
+readme = "README.md"
+requires-python = ">=3.8"
+keywords = ["pdf", "certificados", "diplomas", "constancias", "windows", "macos", "linux"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Topic :: Office/Business",
+    "Natural Language :: Spanish",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6", "pytest>=7"]
+
+[project.scripts]
+separar-certificados = "separador.cli:cli"
+
+[tool.setuptools.packages.find]
+include = ["separador*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "separador.__version__"}
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+extend-exclude = [".tmp", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# Se mantienen a propósito: formato con % (compatible con mensajes largos y
+# traducibles), variables de una letra en el motor PDF y Optional[...] por 3.8.
+ignore = ["E501", "E741", "UP031", "UP045", "UP006", "UP007", "UP035", "B008"]

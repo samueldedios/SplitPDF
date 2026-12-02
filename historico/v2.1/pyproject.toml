@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "separar-certificados"
+dynamic = ["version"]
+description = "Separa un PDF de certificados en un PDF por participante, nombrando cada archivo con el nombre de la persona"
+requires-python = ">=3.8"
+keywords = ["pdf", "certificados", "diplomas", "constancias", "windows", "macos", "linux"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Topic :: Office/Business",
+    "Natural Language :: Spanish",
+]
+
+[project.scripts]
+separar-certificados = "separar_certificados:cli"
+
+[tool.setuptools]
+py-modules = ["separar_certificados"]
+
+[tool.setuptools.dynamic]
+version = {attr = "separar_certificados.VERSION"}
