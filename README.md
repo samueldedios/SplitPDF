@@ -106,7 +106,7 @@ pdf-split-certificates a.pdf b.pdf --lista-envio lista.csv
 | [docs/idiomas.md](docs/idiomas.md) | Cómo funciona la traducción y cómo añadir un idioma |
 | [docs/ejecutables.md](docs/ejecutables.md) | Compilar y publicar en Windows, macOS y Linux; firma y antivirus |
 | [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
-| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
+| [docs/auditoria.md](docs/auditoria.md) | Auditoría independiente del código: hallazgos, severidad y plan (español) |
 | [historico/](historico/README.md) | Código congelado de las versiones 2.0 – 3.1 (paquete original en la release de cada versión) |
 | [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo proponer cambios y reportar fallos |
