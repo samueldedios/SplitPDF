@@ -1,8 +1,8 @@
 #!/bin/bash
-# Separar certificados - lanzador para macOS
+# Split Certificates PDF - lanzador para macOS
 # Uso: doble clic (o arrastra uno o varios PDF sobre este archivo).
 # Si macOS lo bloquea la primera vez: clic derecho > Abrir, o ejecuta
-#   chmod +x "Separar certificados.command"
+#   chmod +x "Split Certificates PDF.command"
 
 cd "$(dirname "$0")" || exit 1
 export PYTHONUTF8=1
@@ -26,7 +26,7 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
-"$PY" separar_certificados.py "$@"
+"$PY" split_certificates_pdf.py "$@"
 estado=$?
 
 echo

@@ -1,7 +1,7 @@
 ﻿VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(3, 1, 0, 0),
-    prodvers=(3, 1, 0, 0),
+    filevers=(3, 2, 0, 0),
+    prodvers=(3, 2, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -13,14 +13,14 @@
     StringFileInfo([
       StringTable(
         '0C0A04B0',
-        [StringStruct('CompanyName', ''),
-         StringStruct('FileDescription', 'Separa un PDF de certificados en un PDF por participante, con el nombre en el archivo'),
-         StringStruct('FileVersion', '3.1.0.0'),
-         StringStruct('InternalName', 'separar_certificados'),
-         StringStruct('LegalCopyright', ''),
-         StringStruct('OriginalFilename', 'Separar certificados.exe'),
-         StringStruct('ProductName', 'Separar certificados'),
-         StringStruct('ProductVersion', '3.1.0.0')])
+        [StringStruct('CompanyName', 'samueldedios'),
+         StringStruct('FileDescription', 'Split Certificates PDF: un PDF por participante, con su nombre en el archivo'),
+         StringStruct('FileVersion', '3.2.0.0'),
+         StringStruct('InternalName', 'split_certificates_pdf'),
+         StringStruct('LegalCopyright', 'Copyright (C) 2026 samueldedios - GPL-3.0-or-later'),
+         StringStruct('OriginalFilename', 'Split Certificates PDF.exe'),
+         StringStruct('ProductName', 'Split Certificates PDF'),
+         StringStruct('ProductVersion', '3.2.0.0')])
     ]),
     VarFileInfo([VarStruct('Translation', [3082, 1200])])
   ]

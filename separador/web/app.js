@@ -465,7 +465,7 @@ function terminar() {
     $("opcion-misma").hidden = false;
     $("chip-modo").textContent = "Ventana · local";
     $("pie-modo").textContent = "Ventana propia · sin conexión";
-    document.title = "Separar certificados";
+    document.title = "Split Certificates PDF";
   } else {
     $("chip-modo").textContent = "Navegador · local";
   }

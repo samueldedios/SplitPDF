@@ -1,4 +1,4 @@
-"""Validador independiente (no usa el código de separar_certificados.py).
+"""Validador independiente (no usa el código de split_certificates_pdf.py).
 
 Comprueba la estructura de un PDF con tabla xref clásica: offsets correctos,
 trailer, catálogo, árbol de páginas, MediaBox/Resources/Contents y que el

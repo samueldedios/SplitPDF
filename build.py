@@ -1,4 +1,4 @@
-"""Compila la versiÃ³n portable de "Separar certificados" en el sistema actual.
+"""Compila la versión portable de "Split Certificates PDF" en el sistema actual.
 
 PyInstaller NO compila para otros sistemas: hay que ejecutar este script en
 Windows, en macOS y en Linux para obtener los tres artefactos (o usar el flujo
@@ -9,9 +9,9 @@ Uso:
     python3 build.py       (macOS / Linux)
 
 Genera en ./dist:
-    Windows : "Separar certificados.exe"  (un solo archivo, sin Python)
-    macOS   : binario "Separar certificados" + "Separar certificados.app"
-    Linux   : binario "Separar certificados" + .tar.gz
+    Windows : "Split Certificates PDF.exe"  (un solo archivo, sin Python)
+    macOS   : binario "Split Certificates PDF" + "Split Certificates PDF.app"
+    Linux   : binario "Split Certificates PDF" + .tar.gz
 """
 import os
 import platform
@@ -21,10 +21,10 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-APP = RAIZ / "separar_certificados.py"
+APP = RAIZ / "split_certificates_pdf.py"
 DIST = RAIZ / "dist"
 TRABAJO = RAIZ / "build"
-NOMBRE = "Separar certificados"
+NOMBRE = "Split Certificates PDF"
 
 
 def ejecutar(orden, **kw):
@@ -66,7 +66,7 @@ def main():
     asegurar_pyinstaller()
     sistema = platform.system()
     DIST.mkdir(exist_ok=True)
-    icono_ico = RAIZ / "assets" / "separar_certificados.ico"
+    icono_ico = RAIZ / "assets" / "split_certificates_pdf.ico"
     version_txt = RAIZ / "assets" / "version_info.txt"
     extra = []
     if sistema == "Windows":
@@ -75,7 +75,7 @@ def main():
         if version_txt.exists():
             extra += ["--version-file", str(version_txt)]
     elif sistema == "Darwin":
-        icono_icns = RAIZ / "assets" / "separar_certificados.icns"
+        icono_icns = RAIZ / "assets" / "split_certificates_pdf.icns"
         if icono_icns.exists():
             extra += ["--icon", str(icono_icns)]
     pyinstaller(extra)
@@ -90,7 +90,7 @@ def main():
     else:
         binario = DIST / NOMBRE
         os.chmod(binario, 0o755)
-        archivo = shutil.make_archive(str(DIST / "separar-certificados-linux"), "gztar", DIST, NOMBRE)
+        archivo = shutil.make_archive(str(DIST / "split-certificates-pdf-linux"), "gztar", DIST, NOMBRE)
         print("\nListo:", binario, "y", archivo)
 
 

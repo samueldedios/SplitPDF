@@ -9,8 +9,8 @@ __pycache__/
 
 # Ejecutables y salidas de prueba
 *.spec
-Separar certificados.exe
-Separar certificados.app/
+Split Certificates PDF.exe
+Split Certificates PDF.app/
 *.tar.gz
 .tmp/
 

@@ -1,0 +1,194 @@
+# Manual de usuario
+
+Guía completa de **Split Certificates PDF 3.2**. Para la versión de una página,
+consulta [LEEME.txt](../LEEME.txt).
+
+## 1. Qué hace
+
+Toma un PDF con un certificado por página y genera **un PDF por persona**,
+nombrando cada archivo con el nombre del participante. Por defecto los guarda
+**en la misma carpeta del PDF original**.
+
+```
+Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
+```
+
+## 2. Requisitos
+
+| Forma de uso | Requisito |
+|---|---|
+| Ejecutable de Windows | Nada (no instala, no requiere administrador) |
+| `Split Certificates PDF.command` (macOS) | Python 3 |
+| `split-certificates-pdf.sh` (Linux) | Python 3 |
+| `python -m separador` | Python 3.8 o superior |
+| Ventana propia | Edge, Chrome, Chromium o Brave (en Windows, Edge ya viene) |
+
+Si no hay motor web compatible, la aplicación abre el navegador normal y
+funciona igual.
+
+## 3. Formas de uso
+
+1. **Ventana propia (recomendada).** Doble clic en el ejecutable o lanzador.
+2. **Arrastrar y soltar.** Arrastra el PDF sobre el `.exe`, `.bat`, `.command`
+   o `.sh` y se procesa en la consola.
+3. **Consola.** `Split Certificates PDF.exe certificados.pdf`
+   (o `python -m separador certificados.pdf`).
+4. **Instalado.** `pipx install .` y luego el comando `split-certificates-pdf`.
+
+## 4. La ventana (3 pasos, una sola pantalla)
+
+1. Abre el programa **sin argumentos**.
+2. Pulsa **Elegir PDF…**: se abre el diálogo del sistema y puedes seleccionar
+   uno o varios archivos. Cada uno muestra su carpeta de origen.
+   - Por defecto se guarda en `<nombre_del_pdf>_separados`, junto al original.
+   - Marca **Sin subcarpeta** para dejar los PDF sueltos al lado del original.
+   - Ajusta separador, mayúsculas, prefijo, sufijo, páginas, sin tildes y
+     verificación. En **Detección avanzada** puedes indicar una expresión
+     regular o el número de línea del nombre.
+3. Pulsa **Separar certificados**. En la misma pantalla ves el progreso página
+   por página, la tabla de resultados con **Descargar** por archivo, el botón
+   **Abrir carpeta** y **CSV** con el registro.
+
+Al cerrar la ventana se cierra también el programa (el servidor se detiene).
+
+### Parámetros de la ventana
+
+```bash
+split-certificates-pdf                       # ventana propia
+split-certificates-pdf --navegador           # abrir en el navegador
+split-certificates-pdf --tamano 1280x800     # tamaño de la ventana
+split-certificates-pdf --sin-navegador       # solo servidor; muestra la dirección
+split-certificates-pdf --puerto 8765         # puerto fijo
+```
+
+## 5. Uso por consola
+
+```bash
+split-certificates-pdf certificados.pdf                  # separa todo
+split-certificates-pdf certificados.pdf --vista-previa   # solo muestra los nombres
+split-certificates-pdf certificados.pdf --debug --vista-previa
+split-certificates-pdf certificados.pdf -o "D:\Certificados"
+split-certificates-pdf certificados.pdf --paginas 1-10,15
+split-certificates-pdf certificados.pdf --nombres lista.txt
+split-certificates-pdf certificados.pdf --patron "otorga a:?\s*(.+)"
+split-certificates-pdf certificados.pdf --linea 3
+split-certificates-pdf certificados.pdf --lista-envio lista.csv
+split-certificates-pdf certificados.pdf --sobrescribir
+split-certificates-pdf certificados.pdf --sin-verificar
+split-certificates-pdf a.pdf b.pdf c.pdf
+```
+
+| Opción | Efecto |
+|---|---|
+| `--vista-previa` | Muestra los nombres detectados sin escribir archivos |
+| `--debug` | Muestra el texto leído de cada página |
+| `--paginas` | Solo esas páginas (rangos y listas: `1-10,15`) |
+| `--nombres` | Un nombre por página desde un `.txt` o `.csv` |
+| `--patron` | Expresión regular; se usa el grupo 1 |
+| `--linea` | Usa la línea N del texto de la página |
+| `--prefijo` / `--sufijo` | Texto añadido al nombre del archivo |
+| `--separador` | Carácter entre palabras (`_` por defecto; `.` o `""`) |
+| `--sin-acentos` | Quita tildes y ñ |
+| `--mayusculas` | `auto` (por defecto), `titulo`, `igual`, `mayus` |
+| `--lista-envio` | CSV `Correo;Nombre;Archivo` para el envío por correo |
+| `--sobrescribir` | Reemplaza archivos existentes |
+| `--sin-verificar` | Más rápido: no vuelve a leer cada PDF generado |
+| `--web` / `--puerto` / `--sin-navegador` | Interfaz gráfica |
+
+## 6. Nombres de archivo
+
+- Sin espacios ni guiones: las palabras se unen con `_`.
+- Nunca quedan dos `_` seguidos ni al inicio o al final.
+- Espacios, guiones, puntos, comas y `/ \ : * ? " < > |` se convierten en `_`.
+- Los apóstrofos se eliminan: `O'Brien` → `OBrien`.
+- Si el nombre viene en MAYÚSCULAS se pasa a Tipo Título
+  (`María`, no `MARÍA`). Para conservarlas: `--mayusculas igual`.
+- Repetidos: `Juan_Pérez.pdf`, `Juan_Pérez(2).pdf`, …
+- Página sin nombre detectado: `pagina_001.pdf`, `pagina_002.pdf`, …
+- Nombres muy largos se recortan por palabras completas (255 bytes en
+  macOS/Linux; 260 caracteres de ruta en Windows).
+
+Ejemplos:
+
+```bash
+--separador .        ->  María.Pérez.pdf
+--separador ""       ->  MaríaPérez.pdf
+--sin-acentos        ->  Maria_Perez.pdf
+--prefijo "Certificado - "  ->  Certificado_María_Pérez.pdf
+--sufijo " - Taller 2026"   ->  María_Pérez_Taller_2026.pdf
+```
+
+## 7. Cómo detecta el nombre (en orden)
+
+1. `--nombres archivo.txt` / `.csv`: un nombre por página, en orden. También
+   acepta un CSV con columnas `pagina` y `nombre`.
+2. `--patron "regex"`: el grupo 1 de la expresión.
+3. `--linea N`: la línea N del texto de la página (mírala con `--debug`).
+4. Automático:
+   - Busca frases típicas: «Otorgado a», «Se otorga a», «Se otorga el presente
+     certificado a», «Certifica que», «Certificamos que», «Hace constar que»,
+     «A favor de», «Nombre:», «Participante:», «Awarded to», «Certifies that»…
+     El nombre puede estar en la misma línea, en la siguiente o en la anterior,
+     y se unen nombres partidos en dos renglones.
+   - Si no hay frase clave, elige el texto **más grande** de la página que
+     parezca un nombre de persona.
+   - Descarta títulos, instituciones, fechas, cursos y cargos.
+   - Quita tratamientos: Dr., Dra., Ing., Lic., Rev., Pr., Ps., Pastor, Padre,
+     Hermano, Obispo, Monseñor, Sr., Sra., Don, Doña…
+   - Usa primero los campos de formulario (AcroForm) si existen.
+   - Entiende las capas de texto invisibles de Canva/Illustrator.
+
+Para ver exactamente qué lee cada página:
+
+```bash
+split-certificates-pdf certificados.pdf --debug --vista-previa
+```
+
+## 8. Integración con «Enviar certificados»
+
+Con `--lista-envio lista.csv` se crea un CSV con las columnas
+`Correo;Nombre;Archivo`, listo para el script de envío por Outlook:
+
+```bash
+split-certificates-pdf certificados.pdf --lista-envio lista.csv
+```
+
+## 9. Límites conocidos
+
+- **PDF escaneado** (solo imagen): no hay texto que leer. Usa `--nombres`.
+- **PDF con contraseña**: quítala antes (abrir > Imprimir > «Microsoft Print to
+  PDF»).
+- **Nombre dibujado como imagen o contornos**: usa `--nombres`, `--patron` o
+  `--linea`.
+- La interfaz web admite hasta 50 PDF y 300 MB por archivo.
+
+## 10. Problemas y soluciones
+
+| Síntoma | Solución |
+|---|---|
+| «No se encontró Python 3» | Instala Python desde python.org marcando «Add Python to PATH» y reinicia |
+| No se abre el navegador | Copia la dirección que muestra la consola (incluye `?t=…`) |
+| «No se pudo abrir el puerto» | Usa `--puerto 0` o cierra la otra instancia |
+| Casi todo sale como `pagina_001.pdf` | Mira el texto real con `--debug --vista-previa`; usa `--nombres`, `--patron` o `--linea` |
+| El sistema de destino no acepta tildes | Usa `--sin-acentos` |
+| Quiero guiones en el nombre | No se generan guiones; usa `--separador .` o `""` |
+| La consola se cierra muy rápido | No la cierres: al final espera una tecla y muestra el resumen |
+| Windows SmartScreen avisa al abrir el `.exe` | «Más información» > «Ejecutar de todas formas» (es normal en PyInstaller; no se conecta a internet) |
+
+## 11. macOS y Linux
+
+```bash
+chmod +x "Split Certificates PDF.command"     # una sola vez
+./Split Certificates PDF.command              # macOS
+./split-certificates-pdf.sh certificados.pdf  # Linux
+./split-certificates-pdf.sh --web             # Linux, interfaz gráfica
+```
+
+Si macOS bloquea el lanzador: clic derecho > Abrir, o
+`xattr -d com.apple.quarantine "Split Certificates PDF.command"`.
+
+## 12. Privacidad
+
+El programa no se conecta a internet, no envía datos y no recopila estadísticas.
+El servidor de la interfaz escucha solo en `127.0.0.1`, exige un token aleatorio
+por sesión y borra su carpeta de trabajo al cerrar.

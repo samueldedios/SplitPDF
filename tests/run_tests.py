@@ -1,4 +1,4 @@
-"""Batería de pruebas de "Separar certificados" (unitarias + extremo a extremo)."""
+"""Batería de pruebas de "Split Certificates PDF" (unitarias + extremo a extremo)."""
 import os
 import re
 import shutil
@@ -13,7 +13,7 @@ for _flujo in (sys.stdout, sys.stderr):
         pass
 
 RAIZ = Path(__file__).resolve().parent.parent
-SCRIPT = RAIZ / "separar_certificados.py"
+SCRIPT = RAIZ / "split_certificates_pdf.py"
 TMP = RAIZ / ".tmp" / "pruebas"
 PDFS = TMP / "pdfs"
 SALIDAS = TMP / "salidas"

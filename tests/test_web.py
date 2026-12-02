@@ -95,11 +95,11 @@ class WebTest(unittest.TestCase):
         estado, cabeceras, cuerpo = self.pedir("/?t=" + self.token)
         self.assertEqual(estado, 200)
         self.assertIn("text/html", cabeceras["Content-Type"])
-        self.assertIn("Separar certificados", cuerpo.decode("utf-8"))
+        self.assertIn("Split Certificates PDF", cuerpo.decode("utf-8"))
         self.assertIn(b"app.js", cuerpo)
         estado, _, cuerpo = self.pedir("/escritorio?t=" + self.token)
         self.assertEqual(estado, 200)
-        self.assertIn(b"Separar certificados", cuerpo)
+        self.assertIn(b"Split Certificates PDF", cuerpo)
         # sin token no se sirve la interfaz
         estado, _, _ = self.pedir("/", token=False)
         self.assertEqual(estado, 401)

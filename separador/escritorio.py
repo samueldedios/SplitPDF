@@ -21,7 +21,7 @@ from typing import List, Optional, Sequence, Tuple
 ES_WINDOWS = os.name == "nt"
 ES_MACOS = sys.platform == "darwin"
 
-TITULO = "Separar certificados"
+TITULO = "Split Certificates PDF"
 
 
 def _candidatos() -> List[str]:
@@ -71,8 +71,8 @@ def _perfil() -> Path:
     candidatos = []
     base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME")
     if base:
-        candidatos.append(Path(base) / "SepararCertificados" / "ventana")
-    candidatos.append(Path(tempfile.gettempdir()) / "separar-certificados-ventana")
+        candidatos.append(Path(base) / "SplitCertificatesPDF" / "ventana")
+    candidatos.append(Path(tempfile.gettempdir()) / "split-certificates-pdf-ventana")
     for ruta in candidatos:
         try:
             ruta.mkdir(parents=True, exist_ok=True)
@@ -82,7 +82,7 @@ def _perfil() -> Path:
             return ruta
         except OSError:
             continue
-    return Path(tempfile.gettempdir()) / "separar-certificados-ventana"
+    return Path(tempfile.gettempdir()) / "split-certificates-pdf-ventana"
 
 
 def _argumentos(navegador: str, url: str, tamano: Sequence[int]) -> List[str]:

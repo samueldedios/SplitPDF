@@ -44,7 +44,7 @@ RECURSOS = ("index.html", "app.css", "app.js", "favicon.svg")
 def carpeta_de_trabajo() -> Path:
     """Carpeta temporal (configurable con SEPARADOR_TMP)."""
     base = os.environ.get("SEPARADOR_TMP") or os.path.join(tempfile.gettempdir(),
-                                                           "separar-certificados")
+                                                           "split-certificates-pdf")
     ruta = Path(base)
     ruta.mkdir(parents=True, exist_ok=True)
     return ruta
@@ -374,7 +374,7 @@ class ServidorWeb:
 
 class _Manejador(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "SepararCertificados/" + __version__
+    server_version = "SplitCertificatesPDF/" + __version__
 
     # --- utilidades ------------------------------------------------------
     @property

@@ -3,6 +3,41 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.2] - 2026-12-01
+
+### Cambios
+
+- **El programa pasa a llamarse «Split Certificates PDF»** (antes «Separar
+  certificados»), para coincidir con el repositorio. Afecta al nombre de la
+  ventana, al título de la interfaz, al ejecutable y a los lanzadores.
+- Archivos renombrados: `Split Certificates PDF.exe`, `Split Certificates
+  PDF.bat`, `Split Certificates PDF.command`, `split-certificates-pdf.sh`,
+  `split_certificates_pdf.py` y `assets/split_certificates_pdf.ico`.
+- El comando instalado pasa a ser **`split-certificates-pdf`**. Se mantiene
+  `separar-certificados` como alias de compatibilidad para los scripts
+  existentes.
+- Carpetas de trabajo y del perfil de la ventana renombradas
+  (`split-certificates-pdf`, `SplitCertificatesPDF`).
+
+### Añadido
+
+- **Licencia GPL-3.0-or-later** (`LICENSE`) y metadatos de licencia y autoría
+  en `pyproject.toml`.
+- **Portada e imagen social** del repositorio (`assets/portada.png`,
+  `assets/portada-social.png`).
+- **Documentación**: [docs/manual.md](docs/manual.md),
+  [docs/arquitectura.md](docs/arquitectura.md),
+  [docs/desarrollo.md](docs/desarrollo.md) y
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+- Enlaces del proyecto (repositorio, incidencias, changelog y releases) en los
+  metadatos del paquete.
+
+### Corregido
+
+- El texto de `build.py` tenía un carácter mal codificado.
+- El flujo de CI usaba imágenes de macOS retiradas (`macos-13`, `macos-14`);
+  ahora usa `macos-latest` y una imagen Intel marcada como opcional.
+
 ## [3.1] - 2026-12-01
 
 ### Añadido
@@ -66,7 +101,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Cambios
 - `tests/` reúne la batería completa (727 comprobaciones) y el validador independiente.
-- `pyproject.toml`: punto de entrada `separar-certificados`, versión dinámica y
+- `pyproject.toml`: punto de entrada `split-certificates-pdf`, versión dinámica y
   dependencias de desarrollo opcionales.
 - Mismo comportamiento y mismos nombres de archivo que 2.1 (verificado byte a byte).
 
@@ -77,7 +112,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 - Soporte de **macOS y Linux** además de Windows.
-- Lanzadores `Separar certificados.command` (macOS) y `separar_certificados.sh`.
+- Lanzadores `Split Certificates PDF.command` (macOS) y `split-certificates-pdf.sh`.
 - `build.py` para compilar en el sistema actual y flujo de GitHub Actions para
   compilar en Windows, macOS (Intel/ARM) y Linux.
 - `pyproject.toml` para instalar con `pipx`/`pip`.

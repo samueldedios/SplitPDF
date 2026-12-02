@@ -1,9 +1,24 @@
-# Separar certificados
+<p align="center">
+  <img src="assets/portada.png" alt="Split Certificates PDF — un PDF por participante" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/samueldedios/SplitPDF/actions/workflows/build.yml"><img src="https://github.com/samueldedios/SplitPDF/actions/workflows/build.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/licencia-GPL--3.0-blue.svg" alt="GPL-3.0">
+  <img src="https://img.shields.io/badge/python-3.8%2B-3776AB.svg" alt="Python 3.8+">
+  <img src="https://img.shields.io/badge/plataforma-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Windows, macOS y Linux">
+</p>
+
+# Split Certificates PDF
 
 Convierte un PDF con un certificado por página en **un PDF por participante**,
 con el nombre de la persona en el archivo y sin espacios ni guiones.
 
-- **Ventana de aplicación propia en Windows, macOS y Linux**: HTML/CSS/JS
+```
+Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
+```
+
+- **Ventana de aplicación propia** en Windows, macOS y Linux: HTML/CSS/JS
   estándar dentro de una ventana sin pestañas (motor web del sistema), todo en
   una sola pantalla. Si no hay motor compatible, se abre en el navegador.
 - **Guarda junto al PDF original**: por defecto crea `<nombre>_separados` en la
@@ -11,32 +26,54 @@ con el nombre de la persona en el archivo y sin espacios ni guiones.
 - **Sin dependencias**: solo la biblioteca estándar de Python (3.8+). El motor
   de lectura y escritura de PDF está implementado en el propio proyecto.
 - También funciona como **programa de consola** y como **biblioteca**.
-- Cada PDF generado se **verifica** volviendo a leerlo (1 página, mismo texto).
+- Cada PDF generado se **verifica** volviéndolo a leer (1 página, mismo texto).
 
-```
-Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
-```
+## Descargar
 
-## Instalación
-
-| Forma | Comando / archivo | Requisitos |
+| Plataforma | Archivo | Requisitos |
 |---|---|---|
-| Windows portable | `Separar certificados.exe` (doble clic) | ninguno |
-| macOS | `Separar certificados.command` | Python 3 |
-| Linux | `separar_certificados.sh` | Python 3 |
-| Como comando | `pipx install .` → `separar-certificados` | Python 3.8+ |
-| Desde el código | `python separar_certificados.py` o `python -m separador` | Python 3.8+ |
+| Windows (recomendado) | [`Split Certificates PDF.exe`](../../releases/latest) desde **Releases** | ninguno (no instala) |
+| macOS | `Split Certificates PDF.command` del código fuente | Python 3 |
+| Linux | `split-certificates-pdf.sh` del código fuente | Python 3 |
+| Cualquiera | `pipx install .` → comando `split-certificates-pdf` | Python 3.8+ |
 
-Sin argumentos se abre la **interfaz web**; con un PDF como argumento se procesa
-por consola. En Windows también existe `Separar certificados.bat`.
+> Los ejecutables se publican en **[Releases](../../releases)**, no dentro del
+> árbol de Git, para que el repositorio se mantenga ligero y cada versión tenga
+> su binario y sus notas asociados.
+
+## Inicio rápido
+
+1. Descarga el ejecutable de la última versión y ábrelo (doble clic).
+2. Pulsa **Elegir PDF…** y selecciona uno o varios PDF de certificados.
+3. Pulsa **Separar certificados**. Al terminar, usa **Abrir carpeta**.
+
+Por consola:
+
+```bash
+split-certificates-pdf certificados.pdf
+split-certificates-pdf certificados.pdf --vista-previa --debug
+split-certificates-pdf certificados.pdf --sin-acentos -o ./salida
+split-certificates-pdf a.pdf b.pdf --lista-envio lista.csv
+```
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/manual.md](docs/manual.md) | Manual de usuario completo: opciones, detección de nombres, límites y solución de problemas |
+| [docs/arquitectura.md](docs/arquitectura.md) | Módulos, flujo de datos, motor PDF y decisiones de diseño |
+| [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
+| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
+| [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo proponer cambios y reportar fallos |
 
 ## Interfaz gráfica (ventana propia)
 
 ```bash
-separar-certificados                       # ventana propia (o navegador si no hay motor)
-separar-certificados --navegador           # forzar navegador
-separar-certificados --tamano 1280x800     # tamaño de la ventana
-separar-certificados --sin-navegador       # solo servidor, muestra la dirección
+split-certificates-pdf                       # ventana propia (o navegador si no hay motor)
+split-certificates-pdf --navegador           # forzar navegador
+split-certificates-pdf --tamano 1280x800     # tamaño de la ventana
+split-certificates-pdf --sin-navegador       # solo servidor, muestra la dirección
 ```
 
 - **Diálogo nativo** para elegir varios PDF (rutas reales, Windows/macOS/Linux).
@@ -51,20 +88,6 @@ Seguridad: escucha solo en `127.0.0.1`, exige un **token aleatorio** por sesión
 (va en la URL que se abre), valida el `Host` para evitar *DNS rebinding*, no
 sirve archivos fuera de la carpeta del trabajo y borra la carpeta al cerrar. No
 sale a internet ni carga recursos externos (funciona sin conexión).
-
-## Uso por consola
-
-```
-separar-certificados certificados.pdf
-separar-certificados certificados.pdf --vista-previa --debug
-separar-certificados certificados.pdf --sin-acentos -o ./salida
-separar-certificados a.pdf b.pdf --lista-envio lista.csv
-```
-
-Opciones: `--vista-previa`, `--debug`, `--paginas`, `--nombres`, `--patron`,
-`--linea`, `--prefijo`, `--sufijo`, `--separador`, `--sin-acentos`,
-`--mayusculas`, `--lista-envio`, `--sobrescribir`, `--sin-verificar`, `--web`,
-`--puerto`, `--sin-navegador`. Ver `separar-certificados --help` y `LEEME.txt`.
 
 ### Cómo elige el nombre
 
@@ -96,48 +119,25 @@ for pagina, nombre, archivo, metodo in resultado.registro:
 argparse. Opciones inválidas lanzan `ValueError`; un PDF ilegible lanza
 `PDFError` (y `PDFCifrado` si está protegido).
 
-## Arquitectura
+## Arquitectura (resumen)
 
 ```
-separar_certificados.py      punto de entrada (arrastrar y soltar)
+split_certificates_pdf.py      punto de entrada (arrastrar y soltar)
 separador/
-├── __init__.py              API pública y __version__
-├── __main__.py              python -m separador
 ├── cli.py                   argumentos, consola, lanzador de la interfaz web
 ├── servicio.py              núcleo: Opciones, Resultado, separar_pdf
 ├── deteccion.py             nombre del participante
 ├── nombres.py               nombre de archivo seguro/portable y deduplicación
-├── texto_util.py            utilidades compartidas (tildes, palabras, partículas)
-├── plataforma.py            diferencias por sistema (límites, abrir carpeta)
 ├── escritorio.py            ventana de aplicación (motor web del sistema)
 ├── dialogos.py              diálogos nativos para elegir PDF y carpetas
 ├── web/                     interfaz gráfica local (sin dependencias)
-│   ├── servidor.py          HTTP + SSE, trabajos, descargas, token y validaciones
-│   ├── index.html           estructura semántica y accesible
-│   ├── app.css              diseño adaptable con tema claro/oscuro
-│   ├── app.js               estado, arrastrar y soltar, progreso, descargas
-│   └── favicon.svg
 └── pdf/                     motor PDF (solo biblioteca estándar)
-    ├── lexico.py            tokens, referencias indirectas, streams
-    ├── filtros.py           Flate, LZW, RunLength, predictor PNG
-    ├── lector.py            xref, ObjStm, reconstrucción, errores
-    ├── escritor.py          una página como PDF independiente
-    ├── fuentes.py           glifos, ToUnicode, anchos
-    └── texto.py             operadores de contenido, líneas, campos AcroForm
 ```
 
-Dependencias en una sola dirección:
-
-```
-cli ─▶ servicio ─▶ deteccion, nombres, plataforma, pdf.{lector,escritor,texto}
-cli ─▶ web ─▶ servicio
-web (HTML/CSS/JS) ─▶ HTTP/JSON/SSE ─▶ web.servidor
-pdf.texto ─▶ fuentes, lector ─▶ lexico, filtros
-```
-
-Ningún módulo de dominio imprime, abre ventanas ni parsea argumentos: la salida
-se inyecta (`progreso`, `al_pagina`) y los errores se propagan como excepciones.
-Así el mismo núcleo sirve para la consola, el `.exe` y la interfaz web.
+Las dependencias van en una sola dirección: `cli → servicio → {deteccion,
+nombres, plataforma, pdf.*}` y `cli → web → servicio`. Ningún módulo de dominio
+imprime, abre ventanas ni parsea argumentos. El detalle está en
+[docs/arquitectura.md](docs/arquitectura.md).
 
 ## Desarrollo
 
@@ -146,35 +146,38 @@ python -m pip install -e ".[dev]"     # ruff (lint) y pytest (opcional)
 ruff check .                          # análisis estático
 python -m unittest discover -s tests  # API + interfaz web
 python tests/run_tests.py             # 727 comprobaciones (unitarias + e2e)
-python tests/verificar_render.py      # opcional, Windows: compara el render
-python -m separador --web --sin-navegador --puerto 8765   # servidor de desarrollo
 python build.py                       # compila el ejecutable del sistema actual
 ```
 
-| Archivo | Qué cubre |
-|---|---|
-| `tests/test_api.py` | API pública, errores, silencio al importar |
-| `tests/test_web.py` | token, subida, rutas locales, SSE, descargas, Host |
-| `tests/run_tests.py` | nombres, detección, portabilidad y flujo por consola |
-| `tests/make_test_pdfs.py` | PDFs de prueba (Type0, ObjStm, AcroForm, capas invisibles) |
-| `tests/validar_pdf.py` | validador independiente de la estructura de los PDF |
+Ver [docs/desarrollo.md](docs/desarrollo.md) para el flujo completo y la matriz
+de CI.
 
-## Versionado y compatibilidad
+## Licencia
 
-- **SemVer**: `3.1` añade la ventana propia y el guardado junto al PDF. Un cambio
-  incompatible sube `MAYOR`.
-- Se mantiene compatibilidad con **Python 3.8+** y con los tres sistemas.
-- Los nombres de archivo generados son estables entre versiones.
-- Política de obsolescencia: una opción se marca como obsoleta durante al menos
-  una versión MENOR antes de eliminarse.
+Este proyecto se distribuye bajo la **GNU General Public License v3.0 o
+posterior** (GPL-3.0-or-later). Puedes usarlo, estudiarlo, modificarlo y
+redistribuirlo siempre que las obras derivadas se distribuyan bajo la misma
+licencia y se conserven los avisos de copyright.
 
-## Cómo extender
+Consulta el texto completo en [LICENSE](LICENSE).
 
-- **Otro formato de certificado**: añade una frase clave en
-  `deteccion.FRASES_CLAVE` o usa `--patron`.
-- **Otro criterio de nombre**: `nombres.limpiar_nombre_archivo` es el único
-  punto que decide el texto final.
-- **Otro filtro de PDF**: decodificador en `pdf/filtros.py` y enlace en
-  `lector.decode_stream`.
-- **Otra interfaz** (escritorio, web externa): usa `separar_pdf`; la interfaz
-  web muestra el patrón (subir → opciones → SSE → descargar).
+```
+Split Certificates PDF
+Copyright (C) 2026 samueldedios
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+```
+
+## Créditos
+
+Desarrollado por [@samueldedios](https://github.com/samueldedios). El motor PDF
+es propio y no usa bibliotecas de terceros; la interfaz web no usa frameworks
+ni CDN.
