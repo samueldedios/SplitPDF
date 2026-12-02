@@ -150,6 +150,28 @@ class WebTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertNotEqual(datos["cambios"], json.loads(cuerpo)["cambios"])
 
+    def test_elegir_no_desincroniza_la_conexion(self):
+        """Regresión: /api/elegir debe consumir el cuerpo y no romper el keep-alive."""
+        from separador import dialogos
+
+        original = dialogos.elegir_pdfs
+        dialogos.elegir_pdfs = lambda: []
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", self.servidor.puerto, timeout=10)
+            conn.request("POST", "/api/elegir", body=b"{}",
+                         headers={"X-Token": self.token, "Content-Type": "application/json"})
+            primera = conn.getresponse()
+            primera.read()
+            self.assertEqual(primera.status, 200)
+            conn.request("GET", "/api/version", headers={"X-Token": self.token})
+            segunda = conn.getresponse()
+            cuerpo = segunda.read()
+            self.assertEqual(segunda.status, 200)
+            self.assertIn("version", json.loads(cuerpo))
+            conn.close()
+        finally:
+            dialogos.elegir_pdfs = original
+
     def test_preferencias(self):
         estado, _, cuerpo = self.pedir("/api/preferencias")
         self.assertEqual(estado, 200)

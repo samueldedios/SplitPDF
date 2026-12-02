@@ -1,5 +1,5 @@
-PDF SPLIT CERTIFICATES 3.7
-==========================
+PDF SPLIT CERTIFICATES 3.7.1
+============================
 Un PDF por participante, con su nombre en el archivo.
 Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
 
@@ -189,6 +189,10 @@ CÓMO FUNCIONA POR DENTRO (resumen técnico)
   - La interfaz web es un servidor HTTP local (ThreadingHTTPServer) con
     HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
     token de sesión, validación de Host y descargas por streaming.
+
+CAMBIOS DE LA VERSIÓN 3.7.1
+  - Corregido el error 501 al separar justo después de elegir el PDF.
+  - El servidor ya no reutiliza conexiones con datos pendientes.
 
 CAMBIOS DE LA VERSIÓN 3.7
   - Interfaz en español, inglés y portugués.

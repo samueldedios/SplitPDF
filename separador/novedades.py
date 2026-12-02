@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.7.1",
+        "fecha": "2026-12-02",
+        "es": [
+            "Corregido el error 501 al separar justo después de elegir el PDF.",
+            "El servidor ya no reutiliza conexiones con datos pendientes.",
+        ],
+        "en": [
+            "Fixed the 501 error when splitting right after choosing the PDF.",
+            "The server no longer reuses connections with pending data.",
+        ],
+        "pt": [
+            "Corrigido o erro 501 ao separar logo após escolher o PDF.",
+            "O servidor não reutiliza mais conexões com dados pendentes.",
+        ],
+    },
+    {
         "version": "3.7",
         "fecha": "2026-12-02",
         "es": [

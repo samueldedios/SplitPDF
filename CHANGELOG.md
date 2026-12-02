@@ -3,6 +3,21 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.7.1] - 2026-12-02
+
+### Corregido
+
+- **Error 501 al pulsar «Separar certificados» justo después de elegir el
+  PDF** (y funcionaba al segundo intento). `/api/elegir` no leía el cuerpo de la
+  petición, así que el `{}` que envía la interfaz quedaba en el socket; al
+  reutilizar la conexión (keep-alive), el servidor interpretaba esos bytes como
+  la siguiente petición y respondía `501 Unsupported method`.
+  Ahora se consume el cuerpo y, además, toda respuesta de error cierra la
+  conexión para no reutilizar un socket desincronizado.
+- Se añaden manejadores `HEAD` y `OPTIONS` (antes el servidor base respondía 501).
+- Prueba de regresión: `/api/elegir` seguido de `/api/version` en la misma
+  conexión.
+
 ## [3.7] - 2026-12-02
 
 ### Añadido

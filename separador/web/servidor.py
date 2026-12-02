@@ -399,13 +399,18 @@ class _Manejador(BaseHTTPRequestHandler):
             self.app.consultas += 1
         return correcto
 
-    def _json(self, estado: int, datos: dict) -> None:
+    def _json(self, estado: int, datos: dict, cerrar: bool = False) -> None:
         cuerpo = json.dumps(datos, ensure_ascii=False).encode("utf-8")
         self.send_response(estado)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(cuerpo)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if cerrar:
+            # Un error puede dejar bytes sin leer en el socket: mejor cerrar la
+            # conexión que reutilizarla y desincronizar la siguiente petición.
+            self.send_header("Connection", "close")
+            self.close_connection = True
         self.end_headers()
         self.wfile.write(cuerpo)
 
@@ -413,7 +418,7 @@ class _Manejador(BaseHTTPRequestHandler):
         datos = {"error": mensaje}
         if codigo:
             datos["codigo"] = codigo
-        self._json(estado, datos)
+        self._json(estado, datos, cerrar=True)
 
     def _bytes(self, tipo: str, datos: bytes, nombre: Optional[str] = None) -> None:
         self.send_response(200)
@@ -510,6 +515,26 @@ class _Manejador(BaseHTTPRequestHandler):
                                fila["archivo"])
         return self._error(404, "No encontrado.", "no_encontrado")
 
+    # --- HEAD y OPTIONS ---------------------------------------------------
+    def do_HEAD(self) -> None:  # noqa: N802
+        """Solo cabeceras; evita el 501 del servidor base."""
+        if not self._host_ok():
+            return self._error(403, "Host no permitido.", "host")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        """Sin CORS no se necesita preflight: se responde 405 y se cierra."""
+        self.send_response(405)
+        self.send_header("Allow", "GET, POST, DELETE, HEAD")
+        self.send_header("Content-Length", "0")
+        self.send_header("Connection", "close")
+        self.close_connection = True
+        self.end_headers()
+
     # --- POST ------------------------------------------------------------
     def do_POST(self) -> None:  # noqa: N802
         if not self._host_ok():
@@ -536,6 +561,13 @@ class _Manejador(BaseHTTPRequestHandler):
         if partes.path == "/api/elegir":
             from .. import dialogos
 
+            # Hay que consumir el cuerpo (la interfaz envía `{}`): si se deja en
+            # el socket, la siguiente petición de la misma conexión se desincroniza
+            # y el servidor responde 501.
+            try:
+                self._cuerpo(64 * 1024)
+            except ValueError:
+                return self._error(400, "Petición no válida.", "peticion")
             try:
                 rutas = dialogos.elegir_pdfs()
             except Exception:  # noqa: BLE001 - un diálogo roto no debe tumbar la app
