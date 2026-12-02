@@ -399,10 +399,29 @@ class _Manejador(BaseHTTPRequestHandler):
 
     def _token_ok(self, parametros: dict) -> bool:
         enviado = self.headers.get("X-Token") or (parametros.get("t") or [""])[0]
-        correcto = bool(enviado) and secrets.compare_digest(enviado, self.app.token)
+        # compare_digest solo admite ASCII: un token con acentos lanzaría
+        # TypeError y la petición se quedaría sin respuesta.
+        if not enviado or not enviado.isascii():
+            return False
+        correcto = secrets.compare_digest(enviado, self.app.token)
         if correcto:
             self.app.consultas += 1
         return correcto
+
+    def _drenar(self, limite: int = 64 * 1024) -> None:
+        """Consume el cuerpo para no desincronizar la conexión keep-alive."""
+        try:
+            self._cuerpo(limite)
+        except ValueError:
+            self.close_connection = True
+
+    def _peticion(self, limite: int = 1024 * 1024) -> Optional[dict]:
+        """Cuerpo JSON; None si no es válido o no es un objeto."""
+        try:
+            datos = json.loads(self._cuerpo(limite) or b"{}")
+        except (ValueError, json.JSONDecodeError, RecursionError):
+            return None
+        return datos if isinstance(datos, dict) else None
 
     def _json(self, estado: int, datos: dict, cerrar: bool = False) -> None:
         cuerpo = json.dumps(datos, ensure_ascii=False).encode("utf-8")
@@ -592,9 +611,8 @@ class _Manejador(BaseHTTPRequestHandler):
             return self._json(200, {"cancelado": False,
                                     "archivos": [e.json() for e in entradas]})
         if partes.path == "/api/preferencias":
-            try:
-                peticion = json.loads(self._cuerpo(16 * 1024) or b"{}")
-            except (ValueError, json.JSONDecodeError):
+            peticion = self._peticion(16 * 1024)
+            if peticion is None:
                 return self._error(400, "Petición no válida.", "peticion")
             cambios = {str(clave)[:40]: str(valor)[:80]
                        for clave, valor in peticion.items()
@@ -603,19 +621,18 @@ class _Manejador(BaseHTTPRequestHandler):
         if partes.path == "/api/abrir-carpeta":
             from ..plataforma import abrir_carpeta
 
-            try:
-                peticion = json.loads(self._cuerpo(64 * 1024) or b"{}")
-            except (ValueError, json.JSONDecodeError):
+            peticion = self._peticion(64 * 1024)
+            if peticion is None:
                 return self._error(400, "Petición no válida.", "peticion")
             carpeta = self.app.carpeta_para_abrir(str(peticion.get("carpeta") or ""))
             if carpeta is None:
                 return self._error(400, "Carpeta no válida.", "carpeta")
-            abrir_carpeta(carpeta)
+            if not abrir_carpeta(carpeta):
+                return self._error(500, "No se pudo abrir la carpeta.", "permisos")
             return self._json(200, {"abierta": str(carpeta)})
         if partes.path == "/api/procesar":
-            try:
-                peticion = json.loads(self._cuerpo(1024 * 1024) or b"{}")
-            except (ValueError, json.JSONDecodeError):
+            peticion = self._peticion(1024 * 1024)
+            if peticion is None:
                 return self._error(400, "Petición no válida.", "peticion")
             ids = peticion.get("ids") or []
             rutas = peticion.get("rutas") or []
@@ -624,6 +641,8 @@ class _Manejador(BaseHTTPRequestHandler):
             if not isinstance(rutas, list) or not all(isinstance(r, str) for r in rutas):
                 return self._error(400, "Lista de rutas no válida.", "lista")
             datos = peticion.get("opciones") or {}
+            if not isinstance(datos, dict):
+                return self._error(400, "Petición no válida.", "peticion")
             try:
                 opciones = Opciones(
                     prefijo=str(datos.get("prefijo") or "")[:80],
@@ -652,6 +671,7 @@ class _Manejador(BaseHTTPRequestHandler):
         partes = urlparse(self.path)
         if not self._token_ok(parse_qs(partes.query)):
             return self._error(401, "Falta el token de la sesión.", "token")
+        self._drenar()
         trozos = [t for t in partes.path.split("/") if t]
         if len(trozos) == 3 and trozos[:2] == ["api", "entrada"]:
             return self._json(200, {"quitado": self.app.quitar_entrada(trozos[2])})

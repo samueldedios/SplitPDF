@@ -3,6 +3,29 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.8.2] - 2026-12-02
+
+### Corregido (auditoría 2026-12-02)
+
+- **`--paginas` con un rango enorme** (`1-100000000`) reservaba cientos de
+  millones de enteros antes de validar. Ahora el rango se recorta a `[1, total]`
+  antes de materializarlo.
+- **xref en stream con `/Size` mayor que los datos** (PDF truncado) recorría
+  millones de entradas y colgaba el proceso. Ahora se corta a las entradas que
+  caben en el stream.
+- **Token no ASCII**: `secrets.compare_digest` lanzaba `TypeError` y la petición
+  se quedaba sin respuesta. Ahora responde `401`.
+- **«Abrir carpeta»** informa del fallo (`500`, código `permisos`) en vez de
+  responder siempre `200`.
+- **JSON que no es un objeto** (`[]`, `{"opciones": "x"}`) devuelve `400` en
+  lugar de romper el manejador.
+- **`DELETE` con cuerpo** consume el cuerpo para no desincronizar el keep-alive.
+
+### Pruebas
+
+- Nuevo `tests/test_robustez.py` (rangos de páginas, plataforma, descargas) y
+  tres pruebas web (token no ASCII, JSON no-objeto, DELETE con cuerpo).
+
 ## [3.8.1] - 2026-12-02
 
 ### Corregido

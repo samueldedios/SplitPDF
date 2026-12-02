@@ -153,6 +153,31 @@ class WebTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertNotEqual(datos["cambios"], json.loads(cuerpo)["cambios"])
 
+    def test_token_no_ascii_da_401(self):
+        estado, _, cuerpo = self.pedir("/?t=%C3%B1", token=False)
+        self.assertEqual(estado, 401, cuerpo)
+
+    def test_json_que_no_es_objeto(self):
+        estado, _, cuerpo = self.pedir("/api/preferencias", "POST", b"[]",
+                                       {"Content-Type": "application/json"})
+        self.assertEqual(estado, 400, cuerpo)
+        estado, _, cuerpo = self.pedir("/api/procesar", "POST", b'{"opciones": "x"}',
+                                       {"Content-Type": "application/json"})
+        self.assertEqual(estado, 400, cuerpo)
+
+    def test_delete_con_cuerpo_no_desincroniza(self):
+        conexion = http.client.HTTPConnection("127.0.0.1", self.servidor.puerto, timeout=10)
+        conexion.request("DELETE", "/api/entrada/inexistente", body=b'{"x": 1}',
+                         headers={"X-Token": self.token, "Content-Type": "application/json"})
+        primera = conexion.getresponse()
+        primera.read()
+        self.assertEqual(primera.status, 200)
+        conexion.request("GET", "/api/version", headers={"X-Token": self.token})
+        segunda = conexion.getresponse()
+        self.assertEqual(segunda.status, 200)
+        segunda.read()
+        conexion.close()
+
     def test_elegir_no_desincroniza_la_conexion(self):
         """Regresión: /api/elegir debe consumir el cuerpo y no romper el keep-alive."""
         from separador import dialogos
@@ -330,7 +355,7 @@ class WebTest(unittest.TestCase):
         shutil.copy(TMP / "pdfs" / "sin_frase.pdf", pdf)
         self.servidor.registrar_rutas([pdf])
         original = plataforma.abrir_carpeta
-        plataforma.abrir_carpeta = lambda ruta: None   # no abrir el explorador en pruebas
+        plataforma.abrir_carpeta = lambda ruta: True   # no abrir el explorador en pruebas
         try:
             estado, _, cuerpo = self.pedir(
                 "/api/abrir-carpeta", "POST",

@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.8.2",
+        "fecha": "2026-12-02",
+        "es": [
+            "Corregidos varios casos que podían colgar el programa o dejar una petición sin respuesta.",
+            "«Abrir carpeta» ahora avisa cuando no puede abrirla.",
+        ],
+        "en": [
+            "Fixed several cases that could hang the program or leave a request unanswered.",
+            "“Open folder” now reports when it cannot open the folder.",
+        ],
+        "pt": [
+            "Corrigidos vários casos que podiam travar o programa ou deixar uma requisição sem resposta.",
+            "«Abrir pasta» agora avisa quando não consegue abrir.",
+        ],
+    },
+    {
         "version": "3.8.1",
         "fecha": "2026-12-02",
         "es": [

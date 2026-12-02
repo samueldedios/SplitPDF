@@ -95,8 +95,13 @@ def verificar_pdf(ruta: Path, texto_esperado: str = "") -> Optional[str]:
 
 
 def parsear_paginas(especificacion: str, total: int, avisos: List[str]) -> set:
-    """Convierte "1-3,7" en {1, 2, 3, 7}, validando contra el total de páginas."""
+    """Convierte "1-3,7" en {1, 2, 3, 7}, validando contra el total de páginas.
+
+    Los rangos se recortan a [1, total] **antes** de materializarlos: un valor
+    como "1-100000000" no debe reservar cien millones de enteros.
+    """
     seleccion = set()
+    excedido = False
     for trozo in especificacion.split(","):
         trozo = trozo.strip()
         if not trozo:
@@ -106,16 +111,22 @@ def parsear_paginas(especificacion: str, total: int, avisos: List[str]) -> set:
             a, b = int(m.group(1)), int(m.group(2))
             if a > b:
                 a, b = b, a
-            seleccion.update(range(a, b + 1))
+            if a < 1 or b > total:
+                excedido = True
+            a = max(1, a)
+            b = min(b, total)
+            if a <= b:
+                seleccion.update(range(a, b + 1))
         elif trozo.isdigit():
-            seleccion.add(int(trozo))
+            numero = int(trozo)
+            if 1 <= numero <= total:
+                seleccion.add(numero)
+            else:
+                excedido = True
         else:
             raise PDFError("--paginas no se entiende: %r (usa por ejemplo 1-10,15)" % trozo)
-    fuera = sorted(p for p in seleccion if p < 1 or p > total)
-    if fuera:
-        avisos.append("--paginas incluye páginas que no existen: %s (el PDF tiene %d)."
-                      % (", ".join(map(str, fuera[:5])), total))
-    seleccion = {p for p in seleccion if 1 <= p <= total}
+    if excedido:
+        avisos.append("--paginas incluye páginas que no existen (el PDF tiene %d)." % total)
     if not seleccion:
         raise PDFError("--paginas no deja ninguna página por procesar.")
     return seleccion

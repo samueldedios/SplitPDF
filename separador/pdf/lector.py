@@ -92,10 +92,15 @@ class PDF:
         W = [int(x) for x in dct["W"]]
         idx = dct.get("Index") or [0, int(dct["Size"])]
         rl = sum(W)
+        if rl <= 0:
+            return dct
+        # Un /Size o /Index mayor que los datos reales (PDF truncado) no debe
+        # recorrer millones de entradas: se corta con lo que hay en el stream.
+        maximo = len(data) // rl
         pos = 0
         for a in range(0, len(idx) - 1, 2):
             s, c = int(idx[a]), int(idx[a + 1])
-            for k in range(c):
+            for k in range(min(max(0, c), maximo)):
                 rec = data[pos:pos + rl]
                 pos += rl
                 f, q = [], 0

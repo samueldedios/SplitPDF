@@ -22,17 +22,21 @@ def limites_nombre(carpeta, sufijo=".pdf"):
     return limite, limite
 
 
-def abrir_carpeta(ruta):
-    """Abre la carpeta en el explorador de archivos del sistema."""
+def abrir_carpeta(ruta) -> bool:
+    """Abre la carpeta en el explorador de archivos. Devuelve si lo consiguió."""
     try:
         if ES_WINDOWS:
             os.startfile(str(ruta))                      # noqa: S606 (solo Windows)
-        elif ES_MACOS:
+            return True
+        if ES_MACOS:
             subprocess.Popen(["open", str(ruta)])
-        elif ES_LINUX:
+            return True
+        if ES_LINUX:
             subprocess.Popen(["xdg-open", str(ruta)])
+            return True
     except Exception:
-        pass
+        return False
+    return False
 
 
 def carpeta_descargas() -> Path:

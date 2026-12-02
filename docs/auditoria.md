@@ -93,10 +93,10 @@ ventana usable, no ocultar la consola y mostrar la URL o un error.
 
 | # | Hallazgo | Archivo | Arreglo |
 |---|---|---|---|
-| M1 | `--paginas 1-100000000` materializa el rango antes de filtrar (RAM/CPU) | `servicio.py:107-109` | Acotar `a`/`b` a `total` antes de `update` |
-| M2 | Un xref stream con `/Size` enorme y datos cortos recorre millones de entradas | `pdf/lector.py:93-99` | Cortar en `pos + rl > len(data)` o limitar a `len(data)//rl` |
-| M3 | `compare_digest` con token no ASCII lanza `TypeError` y la petición queda sin respuesta | `web/servidor.py:396` | Rechazar no-ASCII antes de comparar (o comparar bytes) |
-| M4 | «Abrir carpeta» falla en silencio y la API responde 200 | `plataforma.py:27-35`, `web/servidor.py:602` | Devolver `bool`/error y que la interfaz lo explique |
+| M1 ✅ | `--paginas 1-100000000` materializa el rango antes de filtrar (RAM/CPU) | `servicio.py:107-109` | **Corregido en 3.8.2**: se acota a `[1, total]` antes de `update` |
+| M2 ✅ | Un xref stream con `/Size` enorme y datos cortos recorre millones de entradas | `pdf/lector.py:93-99` | **Corregido en 3.8.2**: se limita a `len(data)//rl` |
+| M3 ✅ | `compare_digest` con token no ASCII lanza `TypeError` y la petición queda sin respuesta | `web/servidor.py:396` | **Corregido en 3.8.2**: token no ASCII → 401 |
+| M4 ✅ | «Abrir carpeta» falla en silencio y la API responde 200 | `plataforma.py:27-35`, `web/servidor.py:602` | **Corregido en 3.8.2**: devuelve `bool` y la API responde 500 |
 | M5 | El resumen y los avisos nativos son solo en español; `pt` no se detecta | `cli.py:104-114`, `ventanas.py:174` | Traducir plantillas y añadir `pt` a la detección |
 | M6 | Cancelar en zenity encadena kdialog y tkinter | `dialogos.py:145-156` | Distinguir cancelación de fallo y devolver `None` |
 | M7 | Type0 sin `/ToUnicode`: el texto sale vacío y todo queda `pagina_NNN` | `pdf/fuentes.py:127-130` | Respaldo por `cmap`/`CIDToGIDMap` o aviso explícito |
@@ -117,9 +117,9 @@ ventana usable, no ocultar la consola y mostrar la URL o un error.
   y códigos `error.puerto`/`error.idioma` sin texto en los catálogos.
 - **B6** Sin pruebas de `cli.py`, `escritorio.py`, `ventanas.py` ni `dialogos.py`.
 - **B7** Un JSON válido que no sea objeto (`[]`) rompe el manejador con
-  `AttributeError` en vez de 400 (`servidor.py:591`).
-- **B8** `do_DELETE` no consume el cuerpo: un DELETE con cuerpo desincroniza el
-  keep-alive (la 3.7.1 corrigió el caso de `/api/elegir`).
+  `AttributeError` en vez de 400 (`servidor.py:591`). *Corregido en 3.8.2: responde 400.*
+- **B8 ✅** `do_DELETE` no consume el cuerpo: un DELETE con cuerpo desincroniza el
+  keep-alive (la 3.7.1 corrigió el caso de `/api/elegir`). *Corregido en 3.8.2.*
 
 ## Falsos positivos descartados
 
@@ -131,8 +131,7 @@ ventana usable, no ocultar la consola y mostrar la URL o un error.
 
 ## Plan propuesto
 
-1. **3.8.2 (robustez, sin cambios de comportamiento visible)**: M1, M2, M3, M4,
-   B7, B8.
+1. **3.8.2 (robustez)** ✅ *publicada*: M1, M2, M3, M4, B7, B8.
 2. **3.9 (calidad de detección)**: A1, A2, M7, con PDFs de muestra y pruebas.
 3. **3.9.1 (escritorio)**: A4, A5, A6, M5, M6.
 4. **Continuo**: B1-B6.
