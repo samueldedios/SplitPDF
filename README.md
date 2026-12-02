@@ -107,6 +107,7 @@ pdf-split-certificates a.pdf b.pdf --lista-envio lista.csv
 | [docs/ejecutables.md](docs/ejecutables.md) | Compilar y publicar en Windows, macOS y Linux; firma y antivirus |
 | [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
 | [docs/auditoria.md](docs/auditoria.md) | Auditoría independiente del código: hallazgos, severidad y plan (español) |
+| [docs/propuesta-interfaz.md](docs/propuesta-interfaz.md) | Evaluación del prototipo de interfaz en 3 pasos: viabilidad, cambios y esfuerzo (español) |
 | [historico/](historico/README.md) | Código congelado de las versiones 2.0 – 3.1 (paquete original en la release de cada versión) |
 | [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo proponer cambios y reportar fallos |
