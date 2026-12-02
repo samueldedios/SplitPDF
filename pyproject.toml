@@ -50,7 +50,7 @@ separar-certificados = "separador.cli:cli"     # alias de la 3.2
 include = ["separador*"]
 
 [tool.setuptools.package-data]
-"separador.web" = ["*.html", "*.css", "*.js", "*.svg", "*.png", "idiomas/*.json"]
+"separador.web" = ["*.html", "*.css", "*.js", "*.svg", "*.png", "*.woff2", "*.txt", "idiomas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "separador.__version__"}

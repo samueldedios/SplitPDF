@@ -3,6 +3,23 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.11] - 2026-12-02
+
+### Cambiado
+
+- **Nueva imagen visual** basada en la propuesta de interfaz: tipografía **Inter**
+  incluida en el programa (licencia OFL, 48 KB), paleta cálida `#faf9f5`, tarjetas
+  de 18 px, botón principal sólido y zona de arrastre más amplia.
+- El distintivo de la cabecera dice **«100 % local»**.
+
+### Corregido
+
+- **El tema claro/oscuro no se recordaba entre arranques**: se guardaba solo en
+  `localStorage`, que va por puerto y el servidor usa uno aleatorio. Ahora se
+  guarda también en las preferencias y se aplica al iniciar.
+- **Las casillas se veían como un cuadro negro** en tema claro: faltaba
+  `color-scheme` explícito por tema.
+
 ## [3.10] - 2026-12-02
 
 ### Añadido

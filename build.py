@@ -61,7 +61,8 @@ def pyinstaller(extra, en_carpeta=False):
     ]
     # Interfaz web: se incluye dentro del ejecutable.
     web = RAIZ / "separador" / "web"
-    for recurso in ("index.html", "app.css", "app.js", "favicon.svg", "favicon.png"):
+    for recurso in ("index.html", "app.css", "app.js", "favicon.svg", "favicon.png",
+                "inter.woff2", "inter-OFL.txt"):
         base += ["--add-data", "%s%s%s" % (web / recurso, os.pathsep, "separador/web")]
     idiomas = web / "idiomas"
     if idiomas.is_dir():

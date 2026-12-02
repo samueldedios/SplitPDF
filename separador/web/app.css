@@ -1,43 +1,52 @@
+@font-face {
+  font-family: "Inter";
+  src: url("inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --fondo: #f6f7fb;
-  --degradado: radial-gradient(1000px 500px at 12% -10%, #e6ecff 0%, transparent 55%),
-               radial-gradient(800px 420px at 100% 0%, #e9f7f2 0%, transparent 50%);
+  --fondo: #faf9f5;
+  --degradado: radial-gradient(900px 460px at 10% -12%, #eef0ff 0%, transparent 55%),
+               radial-gradient(760px 400px at 100% 0%, #f2f7f3 0%, transparent 50%);
   --superficie: #ffffff;
-  --superficie-2: #f2f4f9;
-  --texto: #16203a;
-  --texto-suave: #5b6478;
-  --borde: #dfe3ee;
-  --acento: #3b5bdb;
-  --acento-fuerte: #2f49b0;
-  --acento-suave: #e8edff;
-  --ok: #177a4c;
-  --ok-suave: #e3f6ec;
+  --superficie-2: #f5f4ef;
+  --texto: #1a1738;
+  --texto-suave: #6c6a80;
+  --borde: #e7e5de;
+  --acento: #4f46e5;
+  --acento-fuerte: #4338ca;
+  --acento-suave: #eef0ff;
+  --ok: #15803d;
+  --ok-suave: #e9f7ee;
   --error: #b42318;
   --error-suave: #fdecea;
-  --sombra: 0 10px 28px rgba(22, 32, 58, .08);
-  --sombra-suave: 0 2px 8px rgba(22, 32, 58, .06);
-  --radio: 14px;
-  --radio-chico: 9px;
-  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sombra: 0 14px 34px rgba(26, 23, 56, .09);
+  --sombra-suave: 0 1px 3px rgba(26, 23, 56, .06);
+  --radio: 18px;
+  --radio-chico: 12px;
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 [data-tema="oscuro"] {
-  --fondo: #0f1420;
-  --degradado: radial-gradient(900px 480px at 10% -10%, #1a2440 0%, transparent 55%),
-               radial-gradient(760px 380px at 100% 0%, #102a24 0%, transparent 50%);
-  --superficie: #161d2c;
-  --superficie-2: #1d2638;
-  --texto: #e8ecf6;
-  --texto-suave: #a3adc2;
-  --borde: #2a3346;
-  --acento: #7f9cff;
-  --acento-fuerte: #a8bcff;
-  --acento-suave: #1f2a48;
-  --ok: #63d6a0;
+  color-scheme: dark;
+  --fondo: #0e0f18;
+  --degradado: radial-gradient(900px 480px at 10% -10%, #1c1d3a 0%, transparent 55%),
+               radial-gradient(760px 380px at 100% 0%, #12211f 0%, transparent 50%);
+  --superficie: #161726;
+  --superficie-2: #1d1f30;
+  --texto: #ecebf7;
+  --texto-suave: #a5a4bd;
+  --borde: #2a2c44;
+  --acento: #8f8cf7;
+  --acento-fuerte: #b0aeff;
+  --acento-suave: #232445;
+  --ok: #6fdb9f;
   --ok-suave: #14301f;
-  --error: #ff9a90;
+  --error: #ffa2a2;
   --error-suave: #361a1a;
   --sombra: 0 14px 32px rgba(0, 0, 0, .45);
   --sombra-suave: 0 2px 10px rgba(0, 0, 0, .35);
@@ -137,7 +146,7 @@ h1 { font-size: 1.15rem; margin: 0; letter-spacing: -.02em; }
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   box-shadow: var(--sombra-suave);
-  padding: 10px 13px;
+  padding: 14px 16px;
   display: flex; flex-direction: column;
   min-height: 0;
 }
@@ -160,8 +169,8 @@ h2 { font-size: .92rem; margin: 0; letter-spacing: -.01em; }
 .tarjeta-archivos { flex: 1 1 0; overflow: hidden; }
 .zona {
   border: 2px dashed color-mix(in srgb, var(--borde) 70%, var(--texto-suave));
-  border-radius: var(--radio-chico);
-  padding: 9px;
+  border-radius: 14px;
+  padding: 14px 10px;
   text-align: center; color: var(--texto-suave);
   cursor: pointer; flex: none;
   transition: border-color .15s ease, background .15s ease;
@@ -233,8 +242,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--acento); ou
 .accion { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .boton-principal {
   font: inherit; font-weight: 700; font-size: .95rem; color: #fff;
-  background: linear-gradient(180deg, var(--acento), var(--acento-fuerte));
-  border: 0; border-radius: 11px; padding: .65rem 1.2rem; min-height: 42px;
+  background: var(--acento);
+  border: 0; border-radius: 12px; padding: .7rem 1.3rem; min-height: 44px;
   cursor: pointer; box-shadow: 0 5px 14px color-mix(in srgb, var(--acento) 32%, transparent);
 }
 .boton-principal:hover:not(:disabled) { filter: brightness(1.06); }

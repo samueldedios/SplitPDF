@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.11",
+        "fecha": "2026-12-02",
+        "es": [
+            "Nueva imagen: tipografía Inter, paleta cálida y tarjetas más redondeadas.",
+            "El tema claro u oscuro ahora se recuerda entre arranques.",
+        ],
+        "en": [
+            "New look: Inter typeface, warm palette and rounder cards.",
+            "Light or dark theme is now remembered between launches.",
+        ],
+        "pt": [
+            "Nova aparência: tipografia Inter, paleta quente e cartões mais arredondados.",
+            "O tema claro ou escuro agora é lembrado entre execuções.",
+        ],
+    },
+    {
         "version": "3.10",
         "fecha": "2026-12-02",
         "es": [

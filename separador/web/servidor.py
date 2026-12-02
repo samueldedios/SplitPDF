@@ -41,6 +41,7 @@ TIPOS = {
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".woff2": "font/woff2",
     ".ico": "image/x-icon",
 }
 IDIOMAS = ("es", "en", "pt")
@@ -493,7 +494,7 @@ class _Manejador(BaseHTTPRequestHandler):
             if not self._token_ok(consulta):
                 return self._error(401, "Falta el token de la sesión.", "token")
             return self._bytes(TIPOS[".html"], _leer_recurso("index.html"))
-        if ruta in ("/app.css", "/app.js", "/favicon.svg", "/favicon.png"):
+        if ruta in ("/app.css", "/app.js", "/favicon.svg", "/favicon.png", "/inter.woff2"):
             return self._bytes(TIPOS[Path(ruta).suffix], _leer_recurso(ruta.lstrip("/")))
         if ruta.startswith("/idiomas/") and ruta.endswith(".json"):
             codigo = ruta[len("/idiomas/"):-len(".json")]

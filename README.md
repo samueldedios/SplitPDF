@@ -225,4 +225,5 @@ GNU General Public License for more details.
 
 Desarrollado por [@samueldedios](https://github.com/samueldedios). El motor PDF
 es propio y no usa bibliotecas de terceros; la interfaz web no usa frameworks
-ni CDN.
+ni CDN. La tipografía **Inter** se incluye con licencia SIL OFL 1.1
+([texto de la licencia](separador/web/inter-OFL.txt)).

@@ -652,6 +652,7 @@ function conectar() {
     estado.tema = actual ? "claro" : "oscuro";
     localStorage.setItem("tema", estado.tema);
     aplicarTema();
+    preferenciasGuardar({ tema: estado.tema }).catch(() => {});
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
   $("misma_carpeta").addEventListener("change", pintarDestino);
@@ -798,6 +799,16 @@ function ajustarModo() {
   } catch (_) {
     $("version").textContent = "";
   }
+  // El tema se guarda en el servidor: localStorage no sirve porque el puerto
+  // cambia en cada arranque y con él el origen.
+  try {
+    const prefs = await preferenciasLeer();
+    if (prefs.tema && prefs.tema !== estado.tema) {
+      estado.tema = prefs.tema;
+      localStorage.setItem("tema", prefs.tema);
+      aplicarTema();
+    }
+  } catch (_) { /* sin preferencias guardadas */ }
   pintarLista();
   await mostrarBienvenida();
   // Enlace directo: .../#acerca abre el diálogo «Acerca de».
