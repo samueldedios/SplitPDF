@@ -3,6 +3,17 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.6] - 2026-12-02
+
+### Añadido
+
+- **«Acerca de»** en el pie, en lugar del texto «Ventana propia · sin
+  conexión». Muestra la versión, la **licencia** (GPL-3.0-or-later), **con qué
+  funciona** (Python 3.8+, motor PDF propio, interfaz sin frameworks,
+  PyInstaller y el motor web del sistema) y los **datos del autor**, en español
+  e inglés.
+- El diálogo se puede abrir directamente con `.../#acerca`.
+
 ## [3.5.1] - 2026-12-02
 
 ### Corregido

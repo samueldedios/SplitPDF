@@ -109,5 +109,15 @@
   "error.sin_texto.solucion": "Usa una lista de nombres (--nombres) o indica el texto con --patron o --linea.",
   "error.generico.titulo": "Algo salió mal",
   "error.generico.causa": "El programa no pudo completar la operación.",
-  "error.generico.solucion": "Vuelve a intentarlo; si sigue igual, copia el detalle técnico y abre una incidencia."
+  "error.generico.solucion": "Vuelve a intentarlo; si sigue igual, copia el detalle técnico y abre una incidencia.",
+  "acerca.enlace": "Acerca de",
+  "acerca.titulo": "Acerca de PDF Split Certificates",
+  "acerca.version": "Versión {version}",
+  "acerca.licencia": "Licencia",
+  "acerca.licencia_texto": "GNU General Public License v3.0 o posterior (GPL-3.0-or-later). Puedes usar, estudiar, modificar y redistribuir el programa conservando esta misma licencia. El texto completo está en el archivo LICENSE del repositorio.",
+  "acerca.funciona": "Funciona con",
+  "acerca.funciona_texto": "Python 3.8 o superior y solo su biblioteca estándar: el motor PDF es propio y la interfaz es HTML/CSS/JS sin frameworks. El ejecutable se empaqueta con PyInstaller y la ventana propia usa el motor web del sistema (Edge, Chrome, Chromium o Brave). No se conecta a internet ni recopila datos.",
+  "acerca.autor": "Autor",
+  "acerca.autor_texto": "samueldedios · github.com/samueldedios/SplitPDF",
+  "acerca.derechos": "© 2026 samueldedios. Software libre, sin garantías."
 }

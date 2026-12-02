@@ -191,6 +191,20 @@ function mostrarError(codigo, detalle) {
   abrirDialogo(t("error.titulo") + " · " + t(clave + ".titulo"), bloques, t("dlg.cerrar"));
 }
 
+function mostrarAcerca() {
+  const version = $("version").textContent || "";
+  abrirDialogo(t("acerca.titulo"), [
+    { p: t("acerca.version", { version }) },
+    { h3: t("acerca.licencia") },
+    { p: t("acerca.licencia_texto") },
+    { h3: t("acerca.funciona") },
+    { p: t("acerca.funciona_texto") },
+    { h3: t("acerca.autor") },
+    { p: t("acerca.autor_texto") },
+    { p: t("acerca.derechos") },
+  ], t("dlg.cerrar"));
+}
+
 async function preferenciasLeer() {
   try {
     const respuesta = await fetch("/api/preferencias", { headers: { "X-Token": estado.token } });
@@ -551,6 +565,7 @@ function conectar() {
 
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
   $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
+  $("acerca").addEventListener("click", mostrarAcerca);
   $("dlg-ok").addEventListener("click", () => $("dialogo").close());
   // Cerrar al pulsar fuera de la tarjeta (Esc ya lo cierra de forma nativa).
   $("dialogo").addEventListener("click", (evento) => {
@@ -684,10 +699,8 @@ function ajustarModo() {
     $("zona-ayuda").dataset.i18n = "zona.ayuda_escritorio";
     $("opcion-misma").hidden = false;
     $("chip-modo").dataset.i18n = "chip.ventana";
-    $("pie-modo").dataset.i18n = "pie.ventana";
   } else {
     $("chip-modo").dataset.i18n = "chip.navegador";
-    $("pie-modo").dataset.i18n = "pie.navegador";
   }
 }
 
@@ -711,5 +724,7 @@ function ajustarModo() {
     $("version").textContent = "";
   }
   pintarLista();
-  mostrarBienvenida();
+  await mostrarBienvenida();
+  // Enlace directo: .../#acerca abre el diálogo «Acerca de».
+  if (location.hash === "#acerca") mostrarAcerca();
 })();

@@ -220,3 +220,5 @@ español. Para añadir otro idioma, consulta [idiomas.md](idiomas.md).
 - Al procesar con el ejecutable, el **resumen final** (y los errores) aparecen
   en una ventana, no en la consola. La consola del programa se oculta al abrir
   la interfaz: todo ocurre en la misma ventana.
+- El botón **Acerca de** del pie muestra la versión, la **licencia**
+  (GPL-3.0-or-later), con qué funciona el programa y los datos del autor.

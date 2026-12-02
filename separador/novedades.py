@@ -7,6 +7,18 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.6",
+        "fecha": "2026-12-02",
+        "es": [
+            "Nuevo «Acerca de» en el pie: licencia, con qué funciona y datos del autor.",
+            "Se abre también con .../#acerca.",
+        ],
+        "en": [
+            "New “About” in the footer: license, what it works with, and author details.",
+            "It also opens with .../#acerca.",
+        ],
+    },
+    {
         "version": "3.5.1",
         "fecha": "2026-12-02",
         "es": [

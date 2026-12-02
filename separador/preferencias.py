@@ -35,7 +35,8 @@ def archivo() -> Path:
 def leer() -> Dict[str, str]:
     """Devuelve las preferencias guardadas (vacío si no hay o están rotas)."""
     try:
-        with open(archivo(), encoding="utf-8") as f:
+        # utf-8-sig tolera el BOM de los archivos editados a mano en Windows.
+        with open(archivo(), encoding="utf-8-sig") as f:
             datos = json.load(f)
         if isinstance(datos, dict):
             return {str(k): str(v) for k, v in datos.items()}

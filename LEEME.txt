@@ -1,5 +1,5 @@
-PDF SPLIT CERTIFICATES 3.5.1
-============================
+PDF SPLIT CERTIFICATES 3.6
+==========================
 Un PDF por participante, con su nombre en el archivo.
 Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
 
@@ -183,6 +183,11 @@ CÓMO FUNCIONA POR DENTRO (resumen técnico)
   - La interfaz web es un servidor HTTP local (ThreadingHTTPServer) con
     HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
     token de sesión, validación de Host y descargas por streaming.
+
+CAMBIOS DE LA VERSIÓN 3.6
+  - «Acerca de» en el pie: licencia (GPL-3.0-or-later), con qué funciona y
+    datos del autor.
+  - También se abre con .../#acerca.
 
 CAMBIOS DE LA VERSIÓN 3.5.1
   - La ventana de bienvenida ya no reaparece en cada arranque: la preferencia
