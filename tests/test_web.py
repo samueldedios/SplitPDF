@@ -1,0 +1,271 @@
+"""Pruebas de la interfaz web local (HTTP + SSE), con unittest."""
+# ruff: noqa: E402  (los imports van después de ajustar sys.path)
+import http.client
+import json
+import os
+import shutil
+import sys
+import time
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from io import BytesIO
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import make_test_pdfs
+
+from separador import Opciones, plataforma
+from separador.web.servidor import ServidorWeb
+
+TMP = RAIZ / ".tmp" / "web"
+
+
+class WebTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        shutil.rmtree(TMP, ignore_errors=True)
+        (TMP / "pdfs").mkdir(parents=True, exist_ok=True)
+        make_test_pdfs.make_all(TMP / "pdfs")
+        os.environ["SEPARADOR_TMP"] = str(TMP / "trabajo")
+        cls.servidor = ServidorWeb(puerto=0, abrir_navegador=False,
+                                   registro=lambda *_: None)
+        cls.servidor.iniciar()
+        cls.base = "http://127.0.0.1:%d" % cls.servidor.puerto
+        cls.token = cls.servidor.token
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.servidor.detener()
+        os.environ.pop("SEPARADOR_TMP", None)
+
+    # --- utilidades ------------------------------------------------------
+    def pedir(self, ruta, metodo="GET", datos=None, cabeceras=None, token=True):
+        peticion = urllib.request.Request(self.base + ruta, data=datos, method=metodo)
+        if token:
+            peticion.add_header("X-Token", self.token)
+        for clave, valor in (cabeceras or {}).items():
+            peticion.add_header(clave, valor)
+        try:
+            with urllib.request.urlopen(peticion, timeout=30) as respuesta:
+                return respuesta.status, dict(respuesta.headers), respuesta.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+
+    def subir(self, nombre):
+        datos = (TMP / "pdfs" / nombre).read_bytes()
+        estado, _, cuerpo = self.pedir(
+            "/api/subir", "POST", datos,
+            {"X-Nombre": urllib.parse.quote(nombre), "Content-Type": "application/pdf"})
+        self.assertEqual(estado, 200, cuerpo)
+        return json.loads(cuerpo)
+
+    def procesar(self, ids=None, rutas=None, misma_carpeta=False, **opciones):
+        cuerpo = json.dumps({"ids": ids or [], "rutas": rutas or [],
+                             "misma_carpeta": misma_carpeta,
+                             "opciones": opciones}).encode()
+        estado, _, respuesta = self.pedir("/api/procesar", "POST", cuerpo,
+                                          {"Content-Type": "application/json"})
+        self.assertEqual(estado, 200, respuesta)
+        return json.loads(respuesta)
+
+    def esperar_trabajo(self, trabajo, limite=90):
+        fin = time.time() + limite
+        while time.time() < fin and trabajo.estado not in ("listo", "error"):
+            time.sleep(0.05)
+        self.assertIn(trabajo.estado, ("listo", "error"), trabajo.error)
+
+    def esperar(self, trabajo, limite=90):
+        fin = time.time() + limite
+        while time.time() < fin:
+            _, _, cuerpo = self.pedir("/api/estado/" + trabajo)
+            resumen = json.loads(cuerpo)
+            if resumen["estado"] in ("listo", "error"):
+                return resumen
+            time.sleep(0.05)
+        self.fail("el trabajo no terminó a tiempo")
+
+    # --- pruebas ---------------------------------------------------------
+    def test_pagina_principal(self):
+        estado, cabeceras, cuerpo = self.pedir("/?t=" + self.token)
+        self.assertEqual(estado, 200)
+        self.assertIn("text/html", cabeceras["Content-Type"])
+        self.assertIn("Separar certificados", cuerpo.decode("utf-8"))
+        self.assertIn(b"app.js", cuerpo)
+        estado, _, cuerpo = self.pedir("/escritorio?t=" + self.token)
+        self.assertEqual(estado, 200)
+        self.assertIn(b"Separar certificados", cuerpo)
+        # sin token no se sirve la interfaz
+        estado, _, _ = self.pedir("/", token=False)
+        self.assertEqual(estado, 401)
+
+    def test_recursos_estaticos(self):
+        for ruta, tipo in (("/app.css", "text/css"), ("/app.js", "text/javascript")):
+            estado, cabeceras, cuerpo = self.pedir(ruta)
+            self.assertEqual(estado, 200, ruta)
+            self.assertIn(tipo, cabeceras["Content-Type"])
+            self.assertTrue(cuerpo)
+
+    def test_version(self):
+        estado, _, cuerpo = self.pedir("/api/version", token=False)
+        self.assertEqual(estado, 200)
+        self.assertIn("version", json.loads(cuerpo))
+
+    def test_subida_valida_y_errores(self):
+        entrada = self.subir("sin_frase.pdf")
+        self.assertEqual(entrada["paginas"], 1)
+        self.assertGreater(entrada["tamano"], 0)
+        # sin token
+        pdf = (TMP / "pdfs" / "sin_frase.pdf").read_bytes()
+        estado, _, _ = self.pedir("/api/subir", "POST", pdf, token=False)
+        self.assertEqual(estado, 401)
+        # no es un PDF
+        estado, _, cuerpo = self.pedir("/api/subir", "POST", b"hola",
+                                       {"X-Nombre": "x.pdf"})
+        self.assertEqual(estado, 400)
+        self.assertIn("PDF", cuerpo.decode())
+        # quitar
+        estado, _, cuerpo = self.pedir("/api/entrada/" + entrada["id"], "DELETE")
+        self.assertEqual(estado, 200)
+        self.assertTrue(json.loads(cuerpo)["quitado"])
+
+    def test_flujo_completo(self):
+        entrada = self.subir("basico.pdf")
+        trabajo = self.procesar([entrada["id"]], sin_acentos=True)
+        self.assertEqual(trabajo["paginas"], 6)
+        resumen = self.esperar(trabajo["id"])
+        self.assertEqual(resumen["estado"], "listo", resumen)
+        self.assertEqual(resumen["procesadas"], 6)
+        archivos = [a["archivo"] for a in resumen["archivos"]]
+        self.assertIn("Maria_de_la_Cruz_Gomez.pdf", archivos)
+        self.assertEqual(len(archivos), 6)
+
+        _, tipo, datos = self.pedir("/api/archivo/%s/0" % trabajo["id"])
+        self.assertIn("application/pdf", tipo["Content-Type"])
+        self.assertTrue(datos.startswith(b"%PDF"))
+
+        _, _, zip_bytes = self.pedir("/api/zip/%s" % trabajo["id"])
+        with zipfile.ZipFile(BytesIO(zip_bytes)) as z:
+            nombres = z.namelist()
+        self.assertEqual(len(nombres), 6)
+        self.assertIn("Maria_de_la_Cruz_Gomez.pdf", nombres)
+
+        _, _, registro = self.pedir("/api/registro/%s" % trabajo["id"])
+        texto = registro.decode("utf-8-sig")
+        self.assertTrue(texto.startswith("pagina;nombre_detectado;archivo;metodo"))
+        self.assertIn("Maria_de_la_Cruz_Gomez.pdf", texto)
+
+    def test_sse_envia_eventos(self):
+        entrada = self.subir("repetidos.pdf")
+        trabajo = self.procesar([entrada["id"]])
+        self.esperar(trabajo["id"])
+        peticion = urllib.request.Request(
+            "%s/api/progreso/%s?t=%s" % (self.base, trabajo["id"],
+                                         urllib.parse.quote(self.token)))
+        with urllib.request.urlopen(peticion, timeout=20) as respuesta:
+            datos = respuesta.read().decode("utf-8")
+        self.assertIn("data:", datos)
+        self.assertIn('"tipo": "pagina"', datos)
+        self.assertIn('"tipo": "fin"', datos)
+
+    def test_opciones_invalidas(self):
+        entrada = self.subir("sin_frase.pdf")
+        estado, _, cuerpo = self.pedir(
+            "/api/procesar", "POST",
+            json.dumps({"ids": [entrada["id"]], "opciones": {"mayusculas": "grito"}}).encode(),
+            {"Content-Type": "application/json"})
+        self.assertEqual(estado, 400)
+        self.assertIn("mayusculas", cuerpo.decode())
+
+    def test_host_no_permitido(self):
+        conexion = http.client.HTTPConnection("127.0.0.1", self.servidor.puerto, timeout=10)
+        conexion.putrequest("GET", "/", skip_host=True)
+        conexion.putheader("Host", "sitio-malicioso.example")
+        conexion.endheaders()
+        respuesta = conexion.getresponse()
+        self.assertEqual(respuesta.status, 403)
+        conexion.close()
+
+    def test_rutas_desconocidas(self):
+        entrada = self.subir("sin_frase.pdf")
+        trabajo = self.procesar([entrada["id"]])
+        self.esperar(trabajo["id"])
+        for ruta in ("/api/archivo/%s/../../x" % trabajo["id"],
+                     "/api/archivo/%s/99" % trabajo["id"],
+                     "/api/zip/inexistente",
+                     "/otra-cosa"):
+            estado, _, _ = self.pedir(ruta)
+            self.assertIn(estado, (400, 404), ruta)
+
+    def test_guardar_junto_al_pdf(self):
+        carpeta = TMP / "origen_local"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        pdf = carpeta / "certificados marzo.pdf"
+        shutil.copy(TMP / "pdfs" / "basico.pdf", pdf)
+        entradas = self.servidor.registrar_rutas([pdf])
+        self.assertEqual(len(entradas), 1)
+        trabajo = self.servidor.crear_trabajo([], Opciones(), rutas=[str(pdf.resolve())])
+        self.esperar_trabajo(trabajo)
+        self.assertEqual(trabajo.estado, "listo", trabajo.error)
+        salida = carpeta / "certificados marzo_separados"
+        self.assertTrue(salida.is_dir())
+        self.assertTrue((salida / "María_de_la_Cruz_Gómez.pdf").is_file())
+        resumen = trabajo.resumen()
+        self.assertGreater(resumen["peso_total"], 0)
+        self.assertGreater(resumen["generados"], 0)
+        self.assertTrue(all(fila["peso"] > 0 for fila in resumen["archivos"]))
+        self.assertTrue(resumen["zip"])
+        self.assertGreaterEqual(resumen["segundos"], 0)
+
+    def test_misma_carpeta_sin_subcarpeta(self):
+        carpeta = TMP / "origen_plano"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        pdf = carpeta / "plano.pdf"
+        shutil.copy(TMP / "pdfs" / "sin_frase.pdf", pdf)
+        self.servidor.registrar_rutas([pdf])
+        trabajo = self.servidor.crear_trabajo([], Opciones(), rutas=[str(pdf.resolve())],
+                                              misma_carpeta=True)
+        self.esperar_trabajo(trabajo)
+        self.assertEqual(trabajo.estado, "listo", trabajo.error)
+        self.assertTrue((carpeta / "Valeria_Sofía_Castro.pdf").is_file())
+        self.assertFalse((carpeta / "plano_separados").exists())
+
+    def test_abrir_carpeta_permisos(self):
+        carpeta = TMP / "origen_abrir"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        pdf = carpeta / "abrir.pdf"
+        shutil.copy(TMP / "pdfs" / "sin_frase.pdf", pdf)
+        self.servidor.registrar_rutas([pdf])
+        original = plataforma.abrir_carpeta
+        plataforma.abrir_carpeta = lambda ruta: None   # no abrir el explorador en pruebas
+        try:
+            estado, _, cuerpo = self.pedir(
+                "/api/abrir-carpeta", "POST",
+                json.dumps({"carpeta": str(carpeta)}).encode(),
+                {"Content-Type": "application/json"})
+        finally:
+            plataforma.abrir_carpeta = original
+        self.assertEqual(estado, 200, cuerpo)
+        estado, _, _ = self.pedir(
+            "/api/abrir-carpeta", "POST",
+            json.dumps({"carpeta": "C:/Windows"}).encode(),
+            {"Content-Type": "application/json"})
+        self.assertEqual(estado, 400)
+
+    def test_dos_pdf_a_la_vez(self):
+        uno = self.subir("sin_frase.pdf")
+        dos = self.subir("repetidos.pdf")
+        trabajo = self.procesar([uno["id"], dos["id"]])
+        resumen = self.esperar(trabajo["id"])
+        self.assertEqual(resumen["estado"], "listo", resumen)
+        self.assertEqual(len(resumen["archivos"]), 4)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
+

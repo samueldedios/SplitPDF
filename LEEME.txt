@@ -1,0 +1,237 @@
+﻿SEPARAR CERTIFICADOS 3.1
+========================
+Un PDF por participante, con su nombre en el archivo.
+Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
+
+FORMAS DE USO
+  1) Ventana propia (recomendada): doble clic en "Separar certificados.exe"
+     (Windows) o en el lanzador de tu sistema. Se abre una ventana de la
+     aplicación, no una pestaña del navegador.
+  2) Arrastrar el PDF sobre el .exe/.bat/.command/.sh: proceso directo.
+  3) Consola: "Separar certificados.exe" certificados.pdf  (o python -m separador).
+  4) Instalado: pipx install .  ->  comando "separar-certificados".
+
+QUÉ HACE
+  Toma un PDF con un certificado por página y genera un PDF por persona,
+  nombrando cada archivo con el nombre del participante. Por defecto los
+  guarda EN LA MISMA CARPETA del PDF original.
+
+REQUISITOS
+  - Windows 10 u 11, macOS 11+ o Linux de 64 bits.
+  - Con el .exe: nada más (no instala, no requiere administrador).
+  - Con el .py/.sh/.command: Python 3.8 o superior.
+  - Para la ventana propia: Edge, Chrome, Chromium o Brave instalado (en Windows
+    Edge ya viene). Si no hay ninguno, se abre en el navegador normal y todo
+    funciona igual.
+
+VENTANA PROPIA (3 pasos, todo en una pantalla)
+  1. Abre el programa sin argumentos:
+       Windows: doble clic en "Separar certificados.exe"
+       macOS:   doble clic en "Separar certificados.command"
+       Linux:   ./separar_certificados.sh   (o python3 -m separador)
+     Se abre una ventana independiente (sin pestañas, sin barra de direcciones,
+     con su propio icono y tamaño). No comparte historial ni extensiones con tu
+     navegador.
+  2. Pulsa "Elegir PDF…": se abre el diálogo del sistema (el mismo de siempre)
+     para seleccionar uno o varios PDF. A la izquierda verás cada archivo con
+     su carpeta de origen.
+     - Por defecto cada PDF se guarda junto al original, en una subcarpeta
+       llamada "<nombre_del_pdf>_separados".
+     - Si quieres los PDF sueltos en la misma carpeta del original, marca
+       "Sin subcarpeta".
+     - Ajusta separador, mayúsculas, prefijo, sufijo, páginas, sin tildes y
+       verificación. En "Detección avanzada" puedes indicar un patrón (regex)
+       o el número de línea del nombre.
+  3. Pulsa "Separar certificados". En la misma pantalla ves:
+       - el progreso página por página (columna derecha)
+       - la tabla de resultados con "Descargar" por archivo
+       - el botón "Abrir carpeta" para ver los PDF ya guardados
+       - "CSV" con el registro (página, nombre, archivo, método)
+     Al cerrar la ventana se cierra también el programa.
+
+  Nota: la ventana es el motor web del sistema en modo aplicación. Si no hay
+  Edge/Chrome/Chromium/Brave, el programa abre el navegador normal.
+  Para forzar el navegador:   --navegador
+  Para cambiar el tamaño:     --tamano 1280x800
+  Para no abrir ventana:      --sin-navegador   (muestra la dirección)
+  Para usar un puerto fijo:   --puerto 8765
+
+USO CON EL .EXE ARRASTRANDO UN PDF
+  1. Arrastra el PDF sobre "Separar certificados.exe".
+  2. Se procesa en la ventana negra, mostrando el avance.
+  3. Se crea "<nombre_del_pdf>_separados" junto al PDF, con un PDF por persona
+     y "_registro.csv" (página, nombre detectado, archivo, método).
+  4. La ventana queda abierta con "Presione Enter para cerrar".
+
+  La primera vez, Windows SmartScreen o tu antivirus pueden pedir confirmación
+  ("Más información" > "Ejecutar de todas formas"). Es normal en ejecutables
+  empaquetados con PyInstaller: no instala nada, no se conecta a internet y no
+  recopila datos.
+
+USO EN macOS Y LINUX
+  macOS:
+     chmod +x "Separar certificados.command"     (una sola vez)
+     doble clic en "Separar certificados.command"
+     Si macOS lo bloquea: clic derecho > Abrir, o
+        xattr -d com.apple.quarantine "Separar certificados.command"
+  Linux:
+     ./separar_certificados.sh certificados.pdf
+     ./separar_certificados.sh --web              (interfaz gráfica)
+  También: python3 -m separador --web
+
+NOMBRES DE ARCHIVO
+  Los archivos NO llevan espacios ni guiones (-). Las palabras se unen con
+  guion bajo (_) y nunca quedan dos "_" seguidos ni al inicio o al final:
+
+     "Otorgado a: MARÍA DE LA CRUZ GÓMEZ"  ->  María_de_la_Cruz_Gómez.pdf
+     "JEAN-PIERRE O'BRIEN"                 ->  Jean_Pierre_OBrien.pdf
+     "Nombre: ANA LUCÍA DEL ÁGUILA ROCA"   ->  Ana_Lucía_del_Águila_Roca.pdf
+
+  Detalles:
+   - Espacios, guiones, puntos, comas y / \ : * ? " < > | se convierten en "_".
+   - Los apóstrofos se eliminan (O'Brien -> OBrien).
+   - Si el nombre viene en MAYÚSCULAS se pasa a Tipo Título (María, no MARÍA).
+     Para conservar las mayúsculas: --mayusculas igual
+   - Nombres repetidos: Juan_Pérez.pdf, Juan_Pérez(2).pdf, Juan_Pérez(3).pdf
+   - Página sin nombre detectado: pagina_001.pdf, pagina_002.pdf...
+   - Nombres muy largos se recortan por palabras completas.
+
+  Otras formas de separar las palabras (opcional):
+     --separador .        ->  María.Pérez.pdf
+     --separador ""       ->  MaríaPérez.pdf      (todo pegado)
+     --sin-acentos        ->  Maria_Perez.pdf     (quita tildes y ñ)
+     --prefijo "Certificado - "  ->  Certificado_María_Pérez.pdf
+     --sufijo " - Taller 2026"   ->  María_Pérez_Taller_2026.pdf
+
+OPCIONES (consola)
+  py separar_certificados.py certificados.pdf                  separa todo
+  py separar_certificados.py certificados.pdf --vista-previa    solo muestra los nombres
+  py separar_certificados.py certificados.pdf --debug --vista-previa   muestra el texto leído
+  py separar_certificados.py certificados.pdf -o "D:\Certificados"     carpeta de salida
+  py separar_certificados.py certificados.pdf --paginas 1-10,15        solo esas páginas
+  py separar_certificados.py certificados.pdf --nombres lista.txt      un nombre por página
+  py separar_certificados.py certificados.pdf --patron "otorga a:?\s*(.+)"
+  py separar_certificados.py certificados.pdf --linea 3                usa la 3a línea
+  py separar_certificados.py certificados.pdf --lista-envio lista.csv  CSV para el envío
+  py separar_certificados.py certificados.pdf --sobrescribir           reemplaza PDF existentes
+  py separar_certificados.py certificados.pdf --sin-verificar          más rápido (no revisa)
+  py separar_certificados.py a.pdf b.pdf c.pdf                 varios PDF a la vez
+  py separar_certificados.py --web                             interfaz gráfica
+  py separar_certificados.py --help                            ayuda completa
+
+  Con el .exe, sustituye "py separar_certificados.py" por "Separar certificados.exe".
+
+CÓMO DETECTA EL NOMBRE (en este orden)
+  1. --nombres archivo.txt / .csv: un nombre por página, en orden.
+     También acepta un CSV con columnas "pagina" y "nombre".
+  2. --patron "regex": el grupo 1 de tu expresión regular.
+  3. --linea N: la línea N del texto de la página (mira --debug).
+  4. Automático:
+     a) Busca frases típicas: "Otorgado a", "Se otorga a", "Se otorga el presente
+        certificado a", "Certifica que", "Certificamos que", "Hace constar que",
+        "A favor de", "Nombre:", "Participante:", "Awarded to", "Certifies that"...
+        El nombre puede estar en la misma línea, en la siguiente o en la anterior
+        (y une nombres partidos en dos renglones).
+     b) Si no hay frase clave, elige el texto MÁS GRANDE de la página que
+        parezca un nombre de persona.
+     c) Descarta títulos, instituciones, fechas, cursos y cargos.
+     d) Quita tratamientos: Dr., Dra., Ing., Lic., Rev., Pr., Ps., Pastor,
+        Padre, Hermano, Obispo, Monseñor, Sr., Sra., Don, Doña...
+     e) Usa primero los campos de formulario (AcroForm) si existen.
+     f) Entiende las capas de texto invisibles de Canva/Illustrator.
+
+  Para ver exactamente qué lee cada página:
+     py separar_certificados.py certificados.pdf --debug --vista-previa
+
+INTEGRACIÓN CON "ENVIAR CERTIFICADOS"
+  Con --lista-envio lista.csv se crea un CSV con las columnas
+  Correo;Nombre;Archivo, listo para el script de envío por Outlook.
+
+     py separar_certificados.py certificados.pdf --lista-envio lista.csv
+
+LÍMITES
+  - PDF escaneado (solo imagen): no hay texto que leer. Usa --nombres lista.txt.
+  - PDF con contraseña/cifrado: quítala antes
+    (abrir el PDF > Imprimir > "Microsoft Print to PDF").
+  - Nombre dibujado como imagen o contornos: usa --nombres, --patron o --linea.
+  - La interfaz web admite hasta 50 PDF y 300 MB por archivo.
+
+PROBLEMAS Y SOLUCIONES
+  "No se encontro Python 3"
+      Instala Python desde python.org marcando "Add Python to PATH" y reinicia.
+  No se abre el navegador
+      Copia la dirección que muestra la ventana negra (incluye el "?t=...").
+  "No se pudo abrir el puerto"
+      Usa --puerto 0 (o cierra la otra instancia del programa).
+  Casi todo sale como pagina_001.pdf...
+      Mira el texto real con --debug --vista-previa; usa --nombres, --patron
+      o --linea. Si el PDF es escaneado, no tiene texto: usa --nombres.
+  El sistema donde subo los PDF no acepta tildes
+      Usa --sin-acentos.
+  Quiero "Juan-Perez.pdf" (con guion)
+      No se genera con guiones; usa --separador . o "".
+  La ventana negra se cierra muy rápido
+      No la cierres: al final espera una tecla y muestra el resumen.
+
+CÓMO FUNCIONA POR DENTRO (resumen técnico)
+  - Lector y escritor de PDF propio, solo con la biblioteca estándar: xref
+    clásica, xref en stream, ObjStm y reconstrucción de archivos dañados.
+  - Extrae texto del contenido (Tj, TJ, fuentes simples y Type0/ToUnicode),
+    campos de formulario y capas invisibles.
+  - Cada página se guarda como un PDF independiente con sus recursos.
+  - Verifica cada PDF generado (1 página y mismo texto).
+  - La interfaz web es un servidor HTTP local (ThreadingHTTPServer) con
+    HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
+    token de sesión, validación de Host y descargas por streaming.
+
+CAMBIOS DE LA VERSIÓN 3.1
+  - Ventana de aplicación propia (sin pestañas del navegador) en los tres
+    sistemas, con el motor web ya instalado; si no hay, usa el navegador.
+  - Todo el flujo en una sola pantalla: archivos, opciones, progreso y
+    resultados visibles a la vez (sin desplazarse).
+  - Diálogo nativo para elegir PDF (Windows/macOS/Linux) con rutas reales.
+  - Por defecto los certificados se guardan junto al PDF original, en
+    "<nombre>_separados"; opción "Sin subcarpeta" para dejarlos al lado.
+  - Botón "Abrir carpeta" y apertura automática del explorador al terminar.
+
+CAMBIOS DE LA VERSIÓN 3.0
+  - Interfaz gráfica común para los tres sistemas: página web local servida por
+    el propio programa; se abre en el navegador. Sin instalar nada.
+  - Arrastrar y soltar varios PDF, opciones visuales, progreso en vivo,
+    descarga individual, ZIP y CSV.
+  - Se eliminó la dependencia de tkinter (ya no hace falta python3-tk en Linux
+    y el ejecutable es más pequeño).
+  - Nuevo parámetro --web, --puerto y --sin-navegador.
+  - El .exe incluye la interfaz dentro del propio archivo.
+
+CAMBIOS DE LA VERSIÓN 2.2
+  - Código reorganizado en módulos reutilizables (paquete "separador/").
+  - API de biblioteca: separar_pdf, Opciones, Resultado.
+  - Documentación para quien mantiene el programa (README.md) e historial
+    (CHANGELOG.md); pruebas automáticas y análisis estático.
+
+CAMBIOS DE LA VERSIÓN 2.1
+  - Funciona en Windows, macOS y Linux: lanzadores .command y .sh, límites de
+    nombre por sistema (255 bytes en POSIX), comparación sin distinguir
+    mayúsculas ni forma Unicode, apertura de carpeta por sistema.
+
+CAMBIOS DE LA VERSIÓN 2.0
+  - Nombres sin espacios ni guiones; detección mucho mejor; verificación de
+    cada PDF; opciones --paginas, --lista-envio, --sobrescribir, --separador,
+    --sin-acentos; versión .exe portable.
+
+ARCHIVOS
+  Separar certificados.exe        portable para Windows, sin Python
+  Separar certificados.bat        lanzador Windows
+  Separar certificados.command    lanzador macOS
+  separar_certificados.sh         lanzador Linux
+  separar_certificados.py         punto de entrada (arrastrar y soltar)
+  separador/                      programa en módulos (incluye web/, escritorio.py, dialogos.py)
+  tests/                          pruebas automáticas y validador de PDF
+  README.md                       arquitectura, API y guía de desarrollo
+  CHANGELOG.md                    historial de versiones
+  pyproject.toml                  para instalar con pipx/pip
+  build.py                        compila el ejecutable en el sistema actual
+  assets/                         icono y datos de versión
+  .github/workflows/build.yml     pruebas y compilación en los tres sistemas
+  LEEME.txt                       este archivo
