@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.9",
+        "fecha": "2026-12-02",
+        "es": [
+            "El nombre ya no se fusiona con el cargo de la línea siguiente.",
+            "Los campos de formulario se eligen por su nombre: curso, correo o DNI se descartan.",
+        ],
+        "en": [
+            "The name is no longer merged with the role on the next line.",
+            "Form fields are chosen by their name: course, email or ID are discarded.",
+        ],
+        "pt": [
+            "O nome não é mais fundido com o cargo da linha seguinte.",
+            "Os campos de formulário são escolhidos pelo nome: curso, e-mail ou CPF são descartados.",
+        ],
+    },
+    {
         "version": "3.8.2",
         "fecha": "2026-12-02",
         "es": [

@@ -27,7 +27,7 @@ Windows y hay deduplicación NFC/casefold, y el escritor PDF conserva recursos,
 
 ## Hallazgos de severidad alta
 
-### A1 · La detección une el nombre con el cargo de la línea siguiente
+### A1 ✅ · La detección une el nombre con el cargo de la línea siguiente
 `separador/deteccion.py:83-91`
 
 `_unir_lineas_nombre` concatena dos líneas consecutivas si tienen tamaño
@@ -35,17 +35,17 @@ parecido, solo letras y separación vertical normal, sin comprobar si la primera
 ya es un nombre completo ni si la segunda es un cargo. Ejemplo: «CARLA MENDOZA
 VEGA» + «INGENIERA DE SISTEMAS» → `Carla_Mendoza_Vega_Ingeniera_De_Sistemas.pdf`.
 
-**Arreglo**: no fusionar si la primera línea ya tiene ≥2 palabras y parece
-nombre; rechazar la segunda si contiene cargos/profesiones.
+**Arreglo aplicado en 3.9**: la fusión se cancela si la segunda línea contiene
+una profesión o cargo (`PALABRAS_CARGO`).
 
-### A2 · Los campos de formulario se usan sin mirar su nombre (`/T`)
+### A2 ✅ · Los campos de formulario se usan sin mirar su nombre (`/T`)
 `separador/deteccion.py:151-155`, `separador/pdf/texto.py:211-227`
 
 Se toma el primer `/V` que «parezca nombre», sin saber qué campo es. Un campo
 «Curso» puede ganar al campo «Nombre».
 
-**Arreglo**: leer `/T` (y la cadena `/Parent`) y priorizar
-nombre/participante/alumno/apellido; descartar curso, taller, DNI o correo.
+**Arreglo aplicado en 3.9**: se lee `/T` (y `/Parent`) y se ordenan los campos;
+curso, correo, DNI y similares se descartan.
 
 ### A3 · Un fallo al escribir una página deja el lote a medias
 `separador/servicio.py:272-292`, `separador/pdf/escritor.py:115`
@@ -132,6 +132,7 @@ ventana usable, no ocultar la consola y mostrar la URL o un error.
 ## Plan propuesto
 
 1. **3.8.2 (robustez)** ✅ *publicada*: M1, M2, M3, M4, B7, B8.
-2. **3.9 (calidad de detección)**: A1, A2, M7, con PDFs de muestra y pruebas.
+2. **3.9 (detección)** ✅ *publicada*: A1 y A2. M7 (Type0 sin ToUnicode) queda
+   pendiente.
 3. **3.9.1 (escritorio)**: A4, A5, A6, M5, M6.
 4. **Continuo**: B1-B6.

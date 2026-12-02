@@ -83,7 +83,8 @@ def _unir_lineas_nombre(lineas):
             tam = max(prev["tam"], ln["tam"])
             if (abs(prev["tam"] - ln["tam"]) <= 0.12 * tam
                     and RE_SOLO_LETRAS.match(t1) and RE_SOLO_LETRAS.match(t2)
-                    and 0 < prev["y"] - ln["y"] <= 2.2 * tam):
+                    and 0 < prev["y"] - ln["y"] <= 2.2 * tam
+                    and not _es_cargo(t2)):
                 unido = re.sub(r"\s+", " ", t1 + " " + t2).strip()
                 if len(_palabras(unido)) <= 6 and parece_nombre(unido):
                     out[-1] = {"texto": unido, "y": prev["y"], "tam": tam,
@@ -149,7 +150,7 @@ def _posible_linea_nombre(texto, permitir_una=False):
 def detectar_nombre(lineas, campos=()):
     """Devuelve (nombre, metodo) o (None, '')."""
     # 0) Campos de formulario: es el sitio más fiable cuando existen.
-    for valor in campos:
+    for valor in _campos_ordenados(campos):
         cand = normalizar_nombre(valor)
         if cand and parece_nombre(cand, permitir_una=True):
             return cand, "auto (campo de formulario)"
@@ -295,6 +296,67 @@ PALABRAS_DESCARTE = {
     "presented", "this", "that", "with", "has", "have", "the", "and", "for",
     "reconocido", "reconocida", "resolucion", "resolución", "resolutiva",
 }
+
+# Cargos y profesiones: no deben fusionarse con el nombre ni elegirse como tal.
+PALABRAS_CARGO = {
+    "ingeniero", "ingeniera", "licenciado", "licenciada", "doctor", "doctora",
+    "magister", "maestro", "maestra", "docente", "profesor", "profesora",
+    "abogado", "abogada", "contador", "contadora", "administrador",
+    "administradora", "arquitecto", "arquitecta", "economista", "enfermero",
+    "enfermera", "obstetra", "obstetriz", "tecnico", "tecnica", "tecnologo",
+    "bachiller", "especialista", "consultor", "consultora", "auditor",
+    "auditora", "gerente", "jefe", "jefa", "coordinador", "coordinadora",
+    "director", "directora", "supervisor", "supervisora", "analista",
+    "desarrollador", "desarrolladora", "programador", "programadora",
+    "investigador", "investigadora", "estudiante", "egresado", "egresada",
+    "sistemas", "gestion", "liderazgo", "proyectos", "marketing",
+}
+
+# Campos de formulario: cuáles son el nombre y cuáles hay que ignorar.
+CAMPOS_NOMBRE = {
+    "nombre", "nombres", "participante", "alumno", "alumna", "estudiante",
+    "apellido", "apellidos", "name", "fullname", "student", "participant",
+    "nome", "sobrenome", "apellido1", "apellido2", "nombrecompleto",
+}
+CAMPOS_IGNORAR = {
+    "curso", "taller", "programa", "evento", "seminario", "diplomado",
+    "correo", "email", "mail", "dni", "documento", "ruc", "pasaporte",
+    "empresa", "institucion", "cargo", "fecha", "sede", "area", "nota",
+    "codigo", "certificado", "tipo", "modalidad", "horas", "pais", "ciudad",
+}
+
+
+def _es_cargo(texto):
+    """True si el texto contiene una profesión o un cargo."""
+    claves = {quitar_tildes(p.lower()).strip(".,'-") for p in _palabras(texto)}
+    return bool(claves & PALABRAS_CARGO)
+
+
+def _campos_ordenados(campos):
+    """Ordena los campos por probabilidad de ser el nombre del participante.
+
+    Acepta tanto `(nombre_campo, valor)` como valores sueltos. Los campos de
+    curso/correo/DNI se descartan y los de nombre/apellido van primero.
+    """
+    lista = []
+    for indice, campo in enumerate(campos):
+        if isinstance(campo, (tuple, list)) and len(campo) == 2:
+            nombre, valor = str(campo[0]), str(campo[1])
+        else:
+            nombre, valor = "", str(campo)
+        clave = quitar_tildes(nombre.lower())
+        partes = {p for p in re.split(r"[.\s_/-]+", clave) if p}
+        if partes & CAMPOS_IGNORAR:
+            continue
+        if partes & CAMPOS_NOMBRE or any(k in clave for k in ("nombre", "apellido",
+                                                              "participante", "alumno",
+                                                              "estudiante", "name", "nome")):
+            lista.append((0, indice, valor))
+        else:
+            lista.append((1, indice, valor))
+    lista.sort(key=lambda fila: (fila[0], fila[1]))
+    return [valor for _, _, valor in lista]
+
 
 TRATAMIENTOS = (r"^(?:(?:sr\.?|sra\.?|srta\.?|dr\.?|dra\.?|ing\.?|lic\.?|mg\.?|abg\.?|"
                 r"arq\.?|c\.p\.c\.?|don|doña|prof\.?|profesora?|señor|señora|"

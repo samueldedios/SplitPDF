@@ -196,10 +196,29 @@ def chunks_to_lines(chunks):
     return out
 
 
+def _nombre_campo(pdf, anot, limite=8):
+    """Nombre (`/T`) del widget o de su cadena de `/Parent`, si lo tiene."""
+    partes = []
+    actual = anot
+    for _ in range(limite):
+        if not isinstance(actual, dict):
+            break
+        t = pdf.r(actual.get("T"))
+        if isinstance(t, bytes):
+            t = t.decode("latin-1", "ignore")
+        if isinstance(t, str) and t.strip():
+            partes.append(t.strip())
+        actual = pdf.r(actual.get("Parent"))
+    return ".".join(reversed(partes))
+
+
 def _texto_campos_formulario(pdf, page):
-    """Texto de los campos de formulario (AcroForm) de la página: muchos
-    certificados generados con Word/Adobe escriben el nombre ahí, no en el
-    contenido de la página."""
+    """Campos de formulario (AcroForm) de la página: (nombre_campo, valor).
+
+    Muchos certificados generados con Word/Adobe escriben el nombre ahí y no en
+    el contenido de la página; el nombre del campo (`/T`) permite saber cuál es
+    el del participante y descartar curso, correo o DNI.
+    """
     salida = []
     notas = pdf.r(page.get("Annots"))
     if not isinstance(notas, list):
@@ -224,7 +243,7 @@ def _texto_campos_formulario(pdf, page):
             texto = v
         texto = re.sub(r"\s+", " ", texto).strip()
         if texto and re.search(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]", texto):
-            salida.append(texto)
+            salida.append((_nombre_campo(pdf, a), texto))
     return salida
 
 

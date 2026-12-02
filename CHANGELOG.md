@@ -3,6 +3,24 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.9] - 2026-12-02
+
+### Corregido (auditoría 2026-12-02)
+
+- **El nombre se fusionaba con el cargo de la línea siguiente**: «CARLA MENDOZA
+  VEGA» + «INGENIERA DE SISTEMAS» acababa como
+  `Carla_Mendoza_Vega_Ingeniera_De_Sistemas.pdf`. La fusión de líneas ya no
+  ocurre si la segunda contiene una profesión o un cargo (`PALABRAS_CARGO`).
+- **Los campos de formulario se usaban sin mirar su nombre**: ahora se lee `/T`
+  (incluida la cadena `/Parent`) y se eligen los campos de
+  nombre/participante/alumno/apellido; se descartan curso, taller, correo, DNI,
+  empresa, fecha, etc.
+
+### Pruebas
+
+- Nuevo `tests/test_deteccion.py`: fusión de nombres, no-fusión con cargos e
+  instituciones, prioridad y descarte de campos de formulario.
+
 ## [3.8.2] - 2026-12-02
 
 ### Corregido (auditoría 2026-12-02)
