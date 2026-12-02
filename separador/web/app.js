@@ -129,10 +129,85 @@ async function api(ruta, opciones = {}) {
   const respuesta = await fetch(ruta, Object.assign({}, opciones, { headers: cabeceras }));
   if (!respuesta.ok) {
     let mensaje = "Error " + respuesta.status;
-    try { mensaje = (await respuesta.json()).error || mensaje; } catch (_) { /* sin cuerpo */ }
-    throw new Error(mensaje);
+    let codigo = "generico";
+    try {
+      const datos = await respuesta.json();
+      mensaje = datos.error || mensaje;
+      codigo = datos.codigo || codigo;
+    } catch (_) { /* sin cuerpo */ }
+    const fallo = new Error(mensaje);
+    fallo.codigo = codigo;
+    throw fallo;
   }
   return respuesta.json();
+}
+
+// --- diálogos (bienvenida y errores) ---------------------------------------
+function abrirDialogo(titulo, bloques, boton) {
+  const dialogo = $("dialogo");
+  $("dlg-titulo").textContent = titulo;
+  const cuerpo = $("dlg-cuerpo");
+  cuerpo.textContent = "";
+  for (const bloque of bloques) {
+    let nodo;
+    if (bloque.ul) {
+      nodo = document.createElement("ul");
+      for (const item of bloque.ul) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        nodo.append(li);
+      }
+    } else if (bloque.h3) {
+      nodo = document.createElement("h3");
+      nodo.textContent = bloque.h3;
+    } else if (bloque.pre) {
+      nodo = document.createElement("pre");
+      nodo.textContent = bloque.pre;
+    } else {
+      nodo = document.createElement("p");
+      nodo.textContent = bloque.p || "";
+    }
+    cuerpo.append(nodo);
+  }
+  $("dlg-ok").textContent = boton || t("dlg.cerrar");
+  if (typeof dialogo.showModal === "function") {
+    if (!dialogo.open) dialogo.showModal();
+  } else {
+    dialogo.setAttribute("open", "");
+  }
+  $("dlg-ok").focus();
+}
+
+function mostrarError(codigo, detalle) {
+  const clave = catalogo["error." + codigo + ".titulo"]
+    ? "error." + codigo
+    : "error.generico";
+  const bloques = [
+    { p: t(clave + ".causa") },
+    { h3: t("error.que_hacer") },
+    { p: t(clave + ".solucion") },
+  ];
+  if (detalle) bloques.push({ h3: t("error.detalle") }, { pre: String(detalle) });
+  abrirDialogo(t("error.titulo") + " · " + t(clave + ".titulo"), bloques, t("dlg.cerrar"));
+}
+
+async function mostrarBienvenida(forzar) {
+  let info;
+  try {
+    const respuesta = await fetch("/api/novedades?idioma=" + encodeURIComponent(idioma));
+    if (!respuesta.ok) return;
+    info = await respuesta.json();
+  } catch (_) {
+    return;
+  }
+  const vista = localStorage.getItem("bienvenida");
+  if (!forzar && vista === info.version) return;
+  localStorage.setItem("bienvenida", info.version);
+  abrirDialogo(t("bienvenida.titulo"), [
+    { p: t("bienvenida.version", { version: info.version }) },
+    { h3: t("bienvenida.novedades") },
+    { ul: info.cambios },
+  ], t("bienvenida.empezar"));
 }
 
 // --- tema -------------------------------------------------------------------
@@ -283,11 +358,15 @@ async function subirArchivos(archivos) {
         body: archivo,
       });
       const datos = await respuesta.json();
-      if (!respuesta.ok) throw new Error(datos.error || t("aviso.subir_fallo"));
+      if (!respuesta.ok) {
+        const fallo = new Error(datos.error || t("aviso.subir_fallo"));
+        fallo.codigo = datos.codigo || "generico";
+        throw fallo;
+      }
       Object.assign(provisional, datos, { subiendo: false });
     } catch (e) {
       estado.entradas = estado.entradas.filter((x) => x !== provisional);
-      aviso(e.message);
+      mostrarError(e.codigo, e.message);
     }
     pintarLista();
   }
@@ -450,6 +529,8 @@ function conectar() {
   });
 
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
+  $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
+  $("dlg-ok").addEventListener("click", () => $("dialogo").close());
   $("tema").addEventListener("click", () => {
     const actual = document.documentElement.dataset.tema === "oscuro";
     estado.tema = actual ? "claro" : "oscuro";
@@ -505,7 +586,7 @@ async function procesar() {
     estado.trabajo = datos.id;
     escuchar(datos.id, datos.paginas);
   } catch (e) {
-    aviso(e.message);
+    mostrarError(e.codigo, e.message);
     estado.procesando = false;
     fase("fase.error", "error");
     pintarLista();
@@ -538,7 +619,7 @@ function escuchar(id, paginas) {
       terminar();
       fase("fase.error", "error");
       $("estado").textContent = t("estado.error");
-      aviso(datos.mensaje);
+      mostrarError(datos.codigo, datos.mensaje);
     }
   };
   fuente.onerror = () => {
@@ -554,7 +635,7 @@ function escuchar(id, paginas) {
         } else if (res.estado === "error") {
           terminar();
           fase("fase.error", "error");
-          aviso(res.error || t("estado.error"));
+          mostrarError(res.codigo || "generico", res.error);
         }
       })
       .catch(() => {});
@@ -602,4 +683,5 @@ function ajustarModo() {
     $("version").textContent = "";
   }
   pintarLista();
+  mostrarBienvenida();
 })();

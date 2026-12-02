@@ -26,6 +26,8 @@ from typing import Dict, List, Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .. import __version__
+from ..errores import codigo_de
+from ..novedades import novedades
 from ..pdf.lector import PDF, PDFError
 from ..servicio import Opciones, separar_pdf
 
@@ -355,12 +357,12 @@ class ServidorWeb:
             trabajo.fin = time.time()
             trabajo.estado = "error"
             trabajo.error = str(e)
-            trabajo.agregar("error", mensaje=str(e))
+            trabajo.agregar("error", mensaje=str(e), codigo=codigo_de(e))
         except Exception as e:  # noqa: BLE001
             trabajo.fin = time.time()
             trabajo.estado = "error"
             trabajo.error = "Error inesperado: %s" % e
-            trabajo.agregar("error", mensaje=trabajo.error)
+            trabajo.agregar("error", mensaje=trabajo.error, codigo=codigo_de(e))
 
     def _crear_zip(self, trabajo: Trabajo) -> None:
         destino = trabajo.carpeta / "certificados.zip"
@@ -407,8 +409,11 @@ class _Manejador(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cuerpo)
 
-    def _error(self, estado: int, mensaje: str) -> None:
-        self._json(estado, {"error": mensaje})
+    def _error(self, estado: int, mensaje: str, codigo: Optional[str] = None) -> None:
+        datos = {"error": mensaje}
+        if codigo:
+            datos["codigo"] = codigo
+        self._json(estado, datos)
 
     def _bytes(self, tipo: str, datos: bytes, nombre: Optional[str] = None) -> None:
         self.send_response(200)
@@ -436,26 +441,29 @@ class _Manejador(BaseHTTPRequestHandler):
     # --- GET -------------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802
         if not self._host_ok():
-            return self._error(403, "Host no permitido.")
+            return self._error(403, "Host no permitido.", "host")
         partes = urlparse(self.path)
         ruta = partes.path
         consulta = parse_qs(partes.query)
 
         if ruta in ("/", "/index.html", "/escritorio", "/navegador"):
             if not self._token_ok(consulta):
-                return self._error(401, "Falta el token de la sesión.")
+                return self._error(401, "Falta el token de la sesión.", "token")
             return self._bytes(TIPOS[".html"], _leer_recurso("index.html"))
         if ruta in ("/app.css", "/app.js", "/favicon.svg", "/favicon.png"):
             return self._bytes(TIPOS[Path(ruta).suffix], _leer_recurso(ruta.lstrip("/")))
         if ruta.startswith("/idiomas/") and ruta.endswith(".json"):
             codigo = ruta[len("/idiomas/"):-len(".json")]
             if codigo not in IDIOMAS:
-                return self._error(404, "No encontrado.")
+                return self._error(404, "No encontrado.", "no_encontrado")
             return self._bytes(TIPOS[".json"], _leer_recurso("idiomas/%s.json" % codigo))
         if ruta == "/api/version":
             return self._json(200, {"version": __version__})
+        if ruta == "/api/novedades":
+            idioma = (consulta.get("idioma") or ["es"])[0]
+            return self._json(200, novedades(idioma))
         if not self._token_ok(consulta):
-            return self._error(401, "Falta el token de la sesión.")
+            return self._error(401, "Falta el token de la sesión.", "token")
 
         trozos = [t for t in ruta.split("/") if t]
         if len(trozos) == 3 and trozos[:2] == ["api", "progreso"]:
@@ -463,20 +471,20 @@ class _Manejador(BaseHTTPRequestHandler):
         if len(trozos) == 3 and trozos[:2] == ["api", "estado"]:
             trabajo = self.app.trabajos.get(trozos[2])
             if not trabajo:
-                return self._error(404, "Trabajo no encontrado.")
+                return self._error(404, "Trabajo no encontrado.", "trabajo")
             return self._json(200, trabajo.resumen())
         if len(trozos) == 3 and trozos[:2] == ["api", "zip"]:
             trabajo = self.app.trabajos.get(trozos[2])
             if not trabajo or not trabajo.zip:
-                return self._error(404, "Todavía no hay ZIP.")
+                return self._error(404, "Todavía no hay ZIP.", "no_encontrado")
             return self._bytes("application/zip", trabajo.zip.read_bytes(),
                                "certificados.zip")
         if len(trozos) == 3 and trozos[:2] == ["api", "registro"]:
             trabajo = self.app.trabajos.get(trozos[2])
             if not trabajo:
-                return self._error(404, "Trabajo no encontrado.")
+                return self._error(404, "Trabajo no encontrado.", "trabajo")
             if not trabajo.resultado:
-                return self._error(404, "Todavía no hay registro.")
+                return self._error(404, "Todavía no hay registro.", "no_encontrado")
             salida = io.StringIO()
             escritor = csv.writer(salida, delimiter=";")
             escritor.writerow(["pagina", "nombre_detectado", "archivo", "metodo"])
@@ -488,40 +496,40 @@ class _Manejador(BaseHTTPRequestHandler):
         if len(trozos) == 4 and trozos[:2] == ["api", "archivo"]:
             trabajo = self.app.trabajos.get(trozos[2])
             if not trabajo:
-                return self._error(404, "Trabajo no encontrado.")
+                return self._error(404, "Trabajo no encontrado.", "trabajo")
             try:
                 indice = int(trozos[3])
             except ValueError:
-                return self._error(400, "Índice no válido.")
+                return self._error(400, "Índice no válido.", "indice")
             if not 0 <= indice < len(trabajo.resultado):
-                return self._error(404, "Archivo no encontrado.")
+                return self._error(404, "Archivo no encontrado.", "no_encontrado")
             fila = trabajo.resultado[indice]
             return self._bytes("application/pdf", fila["ruta"].read_bytes(),
                                fila["archivo"])
-        return self._error(404, "No encontrado.")
+        return self._error(404, "No encontrado.", "no_encontrado")
 
     # --- POST ------------------------------------------------------------
     def do_POST(self) -> None:  # noqa: N802
         if not self._host_ok():
-            return self._error(403, "Host no permitido.")
+            return self._error(403, "Host no permitido.", "host")
         partes = urlparse(self.path)
         consulta = parse_qs(partes.query)
         if not self._token_ok(consulta):
-            return self._error(401, "Falta el token de la sesión.")
+            return self._error(401, "Falta el token de la sesión.", "token")
         if partes.path == "/api/subir":
             try:
                 datos = self._cuerpo()
             except ValueError as e:
                 return self._error(413, str(e))
             if not datos:
-                return self._error(400, "No llegó ningún archivo.")
+                return self._error(400, "No llegó ningún archivo.", "sin_archivo")
             nombre = unquote(self.headers.get("X-Nombre") or "")
             try:
                 entrada = self.app.guardar_pdf(nombre, datos)
             except ValueError as e:
-                return self._error(400, str(e))
+                return self._error(400, str(e), codigo_de(e))
             except PDFError as e:
-                return self._error(400, str(e))
+                return self._error(400, str(e), codigo_de(e))
             return self._json(200, entrada.json())
         if partes.path == "/api/elegir":
             from .. import dialogos
@@ -538,7 +546,7 @@ class _Manejador(BaseHTTPRequestHandler):
             try:
                 entradas = self.app.registrar_rutas(rutas)
             except PDFError as e:
-                return self._error(400, str(e))
+                return self._error(400, str(e), codigo_de(e))
             return self._json(200, {"cancelado": False,
                                     "archivos": [e.json() for e in entradas]})
         if partes.path == "/api/abrir-carpeta":
@@ -547,23 +555,23 @@ class _Manejador(BaseHTTPRequestHandler):
             try:
                 peticion = json.loads(self._cuerpo(64 * 1024) or b"{}")
             except (ValueError, json.JSONDecodeError):
-                return self._error(400, "Petición no válida.")
+                return self._error(400, "Petición no válida.", "peticion")
             carpeta = self.app.carpeta_para_abrir(str(peticion.get("carpeta") or ""))
             if carpeta is None:
-                return self._error(400, "Carpeta no válida.")
+                return self._error(400, "Carpeta no válida.", "carpeta")
             abrir_carpeta(carpeta)
             return self._json(200, {"abierta": str(carpeta)})
         if partes.path == "/api/procesar":
             try:
                 peticion = json.loads(self._cuerpo(1024 * 1024) or b"{}")
             except (ValueError, json.JSONDecodeError):
-                return self._error(400, "Petición no válida.")
+                return self._error(400, "Petición no válida.", "peticion")
             ids = peticion.get("ids") or []
             rutas = peticion.get("rutas") or []
             if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
-                return self._error(400, "Lista de archivos no válida.")
+                return self._error(400, "Lista de archivos no válida.", "lista")
             if not isinstance(rutas, list) or not all(isinstance(r, str) for r in rutas):
-                return self._error(400, "Lista de rutas no válida.")
+                return self._error(400, "Lista de rutas no válida.", "lista")
             datos = peticion.get("opciones") or {}
             try:
                 opciones = Opciones(
@@ -584,25 +592,25 @@ class _Manejador(BaseHTTPRequestHandler):
                 return self._error(400, str(e))
             return self._json(200, {"id": trabajo.id, "paginas": trabajo.total_paginas,
                                     "local": trabajo.local})
-        return self._error(404, "No encontrado.")
+        return self._error(404, "No encontrado.", "no_encontrado")
 
     # --- DELETE ----------------------------------------------------------
     def do_DELETE(self) -> None:  # noqa: N802
         if not self._host_ok():
-            return self._error(403, "Host no permitido.")
+            return self._error(403, "Host no permitido.", "host")
         partes = urlparse(self.path)
         if not self._token_ok(parse_qs(partes.query)):
-            return self._error(401, "Falta el token de la sesión.")
+            return self._error(401, "Falta el token de la sesión.", "token")
         trozos = [t for t in partes.path.split("/") if t]
         if len(trozos) == 3 and trozos[:2] == ["api", "entrada"]:
             return self._json(200, {"quitado": self.app.quitar_entrada(trozos[2])})
-        return self._error(404, "No encontrado.")
+        return self._error(404, "No encontrado.", "no_encontrado")
 
     # --- SSE -------------------------------------------------------------
     def _sse(self, identificador: str) -> None:
         trabajo = self.app.trabajos.get(identificador)
         if not trabajo:
-            return self._error(404, "Trabajo no encontrado.")
+            return self._error(404, "Trabajo no encontrado.", "trabajo")
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-store")

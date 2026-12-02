@@ -7,7 +7,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__
+from . import __version__, ventanas
+from .errores import Explicacion, explicar
 from .pdf.lector import PDFError
 from .servicio import Opciones, Resultado, separar_pdf
 
@@ -96,19 +97,51 @@ def opciones_desde_argumentos(args: argparse.Namespace, varios: bool) -> Opcione
     )
 
 
+def _lineas_resumen(resultados: List[Resultado], avisos: List[str],
+                    errores: int) -> List[str]:
+    lineas: List[str] = []
+    for res in resultados:
+        lineas.append("%s: %d páginas → %s" % (res.pdf.name, res.procesadas, res.carpeta))
+        if res.sin_nombre:
+            lineas.append("   %d página(s) sin nombre (quedaron como pagina_NNN). "
+                          "Prueba --debug o --nombres." % res.sin_nombre)
+    if avisos:
+        lineas.append("")
+        lineas.append("AVISOS:")
+        lineas.extend(" • %s" % aviso for aviso in avisos)
+    if errores:
+        lineas.append("")
+        lineas.append("%d archivo(s) con error." % errores)
+    return lineas
+
+
 def _resumen(resultados: List[Resultado], avisos: List[str], errores: int) -> None:
     print("")
-    for res in resultados:
-        print("%s: %d páginas -> %s" % (res.pdf.name, res.procesadas, res.carpeta))
-        if res.sin_nombre:
-            print("   %d página(s) sin nombre (quedaron como pagina_NNN). "
-                  "Prueba --debug o --nombres." % res.sin_nombre)
-    if avisos:
-        print("\nAVISOS:")
-        for aviso in avisos:
-            print(" - %s" % aviso)
-    if errores:
-        print("\n%d archivo(s) con error." % errores)
+    for linea in _lineas_resumen(resultados, avisos, errores):
+        print(linea)
+
+
+def _ventana_final(resultados: List[Resultado], avisos: List[str], errores: int,
+                   fallos: List[Explicacion]) -> None:
+    """Resumen final en una ventana nativa (una sola ventana, sin consola)."""
+    idioma = ventanas.idioma_del_sistema()
+    titulo = "PDF Split Certificates"
+    if not resultados and errores:
+        primera = fallos[0]
+        texto = [primera.causa, "", "¿Qué hacer?", primera.solucion]
+        for otra in fallos[1:]:
+            texto += ["", "• %s" % otra.titulo]
+        ventanas.mensaje("%s · %s" % (titulo, primera.titulo), "\n".join(texto), "error")
+        return
+    generados = sum(res.procesadas for res in resultados)
+    lineas = _lineas_resumen(resultados, avisos, errores)
+    if errores and fallos:
+        lineas += ["", "Qué pasó con los archivos con error:"]
+        for fallo in fallos:
+            lineas.append("• %s: %s" % (fallo.titulo, fallo.solucion))
+    cabecera = "%d PDF generados" % generados if idioma == "es" else "%d PDFs generated"
+    ventanas.mensaje("%s · %s" % (titulo, cabecera),
+                     "\n".join(lineas), "aviso" if errores else "info")
 
 
 def _tamano(texto: str) -> tuple:
@@ -143,7 +176,10 @@ def lanzar_interfaz(args: argparse.Namespace) -> int:
                                abrir_navegador=False,
                                registro=lambda texto: print(texto, flush=True))
     except RuntimeError as e:
-        print("ERROR: %s" % e)
+        if getattr(sys, "frozen", False):
+            ventanas.explicar_y_mostrar(e, ventanas.idioma_del_sistema())
+        else:
+            print("ERROR: %s" % e)
         return 1
     servidor.iniciar()
     # Espera a que el puerto responda antes de abrir la ventana (evita carreras).
@@ -174,6 +210,9 @@ def lanzar_interfaz(args: argparse.Namespace) -> int:
         print("  Se abre en tu navegador.", flush=True)
 
     print("  Para terminar, cierra esta ventana o pulsa Ctrl+C.", flush=True)
+    # Una sola ventana: si la interfaz se abrió, se oculta la consola del .exe.
+    if getattr(sys, "frozen", False) and not args.sin_navegador:
+        ventanas.esconder_consola()
     if proceso is not None:
         threading.Thread(target=_vigilar_ventana, args=(servidor, proceso),
                          daemon=True).start()
@@ -199,6 +238,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     for ruta in pdfs:
         if not ruta.is_file():
             print("No se encontró el archivo: %s" % ruta)
+            if getattr(sys, "frozen", False):
+                ventanas.explicar_y_mostrar(FileNotFoundError(str(ruta)),
+                                            ventanas.idioma_del_sistema())
             return 1
 
     opciones = opciones_desde_argumentos(args, varios=len(pdfs) > 1)
@@ -208,6 +250,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         avisos.append("--linea se ignora si usas --patron o --nombres.")
 
     resultados: List[Resultado] = []
+    fallos: List[Explicacion] = []
     errores = 0
     for indice, ruta in enumerate(pdfs):
         opciones_pdf = opciones
@@ -217,24 +260,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             resultados.append(separar_pdf(ruta, opciones_pdf, avisos))
         except PDFError as e:
             errores += 1
+            fallos.append(explicar(e, ventanas.idioma_del_sistema()))
             print("ERROR en %s: %s" % (ruta.name, e))
         except Exception as e:  # noqa: BLE001 - un PDF raro no debe tumbar la app
             errores += 1
+            fallos.append(explicar(e, ventanas.idioma_del_sistema()))
             print("ERROR inesperado en %s: %s" % (ruta.name, e))
 
     if not args.vista_previa:
         _resumen(resultados, avisos, errores)
+        if getattr(sys, "frozen", False) and ventanas.disponible():
+            _ventana_final(resultados, avisos, errores, fallos)
 
     return 1 if errores else 0
 
 
 def cli() -> None:
-    """Punto de entrada de consola (también para el .exe y console_scripts)."""
-    codigo = main()
-    if getattr(sys, "frozen", False):
-        try:
-            if sys.stdin is not None and sys.stdin.isatty():
-                input("\nPresione Enter para cerrar...")
-        except Exception:
-            pass
-    sys.exit(codigo)
+    """Punto de entrada de consola (también para el .exe y console_scripts).
+
+    En el ejecutable el resumen y los errores se muestran en ventanas, así que
+    no se espera a que el usuario pulse Enter.
+    """
+    sys.exit(main())

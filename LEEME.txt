@@ -1,4 +1,4 @@
-PDF SPLIT CERTIFICATES 3.4
+PDF SPLIT CERTIFICATES 3.5
 ==========================
 Un PDF por participante, con su nombre en el archivo.
 Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
@@ -183,6 +183,12 @@ CÓMO FUNCIONA POR DENTRO (resumen técnico)
   - La interfaz web es un servidor HTTP local (ThreadingHTTPServer) con
     HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
     token de sesión, validación de Host y descargas por streaming.
+
+CAMBIOS DE LA VERSIÓN 3.5
+  - Ventana de bienvenida con la versión y la lista de cambios.
+  - Los errores comunes muestran qué pasó y qué hacer.
+  - Una sola ventana: la consola ya no aparece al abrir el programa y el
+    resumen final se muestra en una ventana.
 
 CAMBIOS DE LA VERSIÓN 3.4
   - El programa pasa a llamarse "PDF Split Certificates" y el ejecutable

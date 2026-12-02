@@ -317,6 +317,44 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--acento); ou
   color: var(--texto-suave); font-size: .72rem;
 }
 
+/* --- diálogo (bienvenida y errores) ------------------------------------- */
+.dialogo {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(80vh, 640px);
+  padding: 22px 24px 18px;
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie); color: var(--texto);
+  box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 12px;
+}
+.dialogo::backdrop {
+  background: rgba(6, 12, 24, .55);
+  backdrop-filter: blur(2px);
+}
+.dialogo-titulo {
+  margin: 0; font-size: 1.05rem; line-height: 1.3; outline: none;
+}
+.dialogo-cuerpo {
+  overflow: auto; font-size: .86rem; line-height: 1.5; color: var(--texto-suave);
+}
+.dialogo-cuerpo p { margin: 0 0 .55rem; }
+.dialogo-cuerpo h3 {
+  margin: .8rem 0 .35rem; font-size: .8rem; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--texto);
+}
+.dialogo-cuerpo ul { margin: .2rem 0 .6rem; padding-left: 1.1rem; }
+.dialogo-cuerpo li { margin-bottom: .3rem; }
+.dialogo-cuerpo code, .dialogo-cuerpo pre {
+  font-size: .76rem; background: var(--fondo); border-radius: 6px;
+  padding: .1rem .35rem;
+}
+.dialogo-cuerpo pre {
+  padding: .5rem .6rem; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
+.dialogo-acciones {
+  display: flex; justify-content: flex-end; gap: 8px; flex: none;
+}
+.dialogo-acciones .boton-principal { width: auto; padding: 0 18px; }
+
 /* --- pantallas pequeñas: se permite desplazar --------------------------- */
 @media (max-width: 900px), (max-height: 620px) {
   body { height: auto; min-height: 100dvh; overflow: auto; grid-template-rows: auto auto auto; }

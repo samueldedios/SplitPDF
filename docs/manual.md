@@ -207,3 +207,16 @@ las próximas veces.
 
 El registro técnico (progreso página a página y avisos del motor) se muestra en
 español. Para añadir otro idioma, consulta [idiomas.md](idiomas.md).
+
+## 14. Bienvenida, avisos y resumen
+
+- La primera vez que abres una versión aparece una **ventana de bienvenida** con
+  el número de versión y la lista de cambios. Se muestra una vez por versión y
+  puedes reabrirla con el botón **Novedades** del pie.
+- Si algo falla, no verás solo un mensaje: la ventana explica **qué pasó** y
+  **qué hacer** (por ejemplo, que el PDF está protegido y cómo quitarle la
+  contraseña). El detalle técnico queda al final, para copiarlo en una
+  incidencia.
+- Al procesar con el ejecutable, el **resumen final** (y los errores) aparecen
+  en una ventana, no en la consola. La consola del programa se oculta al abrir
+  la interfaz: todo ocurre en la misma ventana.

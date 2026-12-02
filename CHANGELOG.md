@@ -3,6 +3,31 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.5] - 2026-12-02
+
+### Añadido
+
+- **Ventana de bienvenida** con la versión y la lista de cambios de esa
+  versión. Aparece una vez por versión (se recuerda en el navegador) y puede
+  reabrirse con el botón **Novedades** del pie.
+- **Ventanas de error explicadas**: cada fallo común (PDF cifrado, PDF dañado,
+  falta de permisos, archivo no encontrado, puerto ocupado, límite de tamaño,
+  PDF sin texto) muestra **qué pasó** y **qué hacer**, con el detalle técnico
+  plegado. El servidor añade un `codigo` a sus errores para que la interfaz
+  elija el mensaje correcto.
+- **Resumen final en ventana**: al terminar desde el ejecutable, el resumen se
+  muestra en una ventana nativa (`MessageBox` en Windows, `osascript` en macOS,
+  `zenity`/`kdialog` en Linux) en vez de dejar la consola abierta.
+
+### Cambios
+
+- **Una sola ventana**: al abrir la interfaz, el ejecutable oculta su consola;
+  ya no queda una ventana negra detrás de la aplicación.
+- El ejecutable ya no espera «Presione Enter para cerrar».
+- Nuevo módulo `ventanas.py` (avisos nativos) y `errores.py` (causa y solución
+  por tipo de error); las novedades viven en `novedades.py` y se sirven en
+  `/api/novedades`.
+
 ## [3.4] - 2026-12-01
 
 ### Añadido

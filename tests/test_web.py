@@ -134,6 +134,25 @@ class WebTest(unittest.TestCase):
         self.assertEqual(estado, 200)
         self.assertIn("version", json.loads(cuerpo))
 
+    def test_novedades(self):
+        estado, _, cuerpo = self.pedir("/api/novedades?idioma=es", token=False)
+        self.assertEqual(estado, 200)
+        datos = json.loads(cuerpo)
+        self.assertIn("version", datos)
+        self.assertTrue(datos["cambios"])
+        estado, _, cuerpo = self.pedir("/api/novedades?idioma=en", token=False)
+        self.assertEqual(estado, 200)
+        self.assertNotEqual(datos["cambios"], json.loads(cuerpo)["cambios"])
+
+    def test_error_con_codigo(self):
+        estado, _, cuerpo = self.pedir("/api/estado/inexistente")
+        self.assertEqual(estado, 404)
+        datos = json.loads(cuerpo)
+        self.assertIn("error", datos)
+        self.assertEqual(datos.get("codigo"), "trabajo")
+        estado, _, cuerpo = self.pedir("/api/version", token=False)
+        self.assertEqual(estado, 200)
+
     def test_subida_valida_y_errores(self):
         entrada = self.subir("sin_frase.pdf")
         self.assertEqual(entrada["paginas"], 1)

@@ -25,6 +25,9 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
   misma carpeta del archivo de entrada.
 - **Interfaz en español e inglés**, con detección del idioma del sistema y
   selector en la cabecera (el registro técnico se mantiene en español).
+- **Bienvenida y errores explicados**: al estrenar versión aparece una ventana
+  con las novedades, y los fallos comunes (PDF cifrado, sin permisos, archivo
+  dañado…) muestran la causa y qué hacer.
 - **Sin dependencias**: solo la biblioteca estándar de Python (3.8+). El motor
   de lectura y escritura de PDF está implementado en el propio proyecto.
 - También funciona como **programa de consola** y como **biblioteca**.
