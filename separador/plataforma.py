@@ -40,10 +40,7 @@ def abrir_carpeta(ruta) -> bool:
 
 
 def carpeta_descargas() -> Path:
-    """Carpeta de Descargas del usuario (o su carpeta personal si no hay).
-
-    Se puede forzar otra con la variable de entorno SPLITPDF_DESCARGAS.
-    """
+    """Carpeta de Descargas del usuario (o su carpeta personal si no hay)."""
     personalizada = os.environ.get("SPLITPDF_DESCARGAS")
     if personalizada:
         ruta = Path(personalizada)
@@ -64,6 +61,35 @@ def carpeta_descargas() -> Path:
         except OSError:
             continue
     return Path.home()
+
+
+def carpeta_documentos() -> Path:
+    """Carpeta de Documentos del usuario (o la personal si no existe)."""
+    xdg = os.environ.get("XDG_DOCUMENTS_DIR")
+    if xdg:
+        return Path(xdg)
+    if ES_WINDOWS:
+        perfil = os.environ.get("USERPROFILE")
+        if perfil:
+            return Path(perfil) / "Documents"
+    return Path.home() / "Documents"
+
+
+def carpeta_salida_por_defecto() -> Path:
+    """Carpeta donde se guardan los PDF de archivos subidos o arrastrados.
+
+    Por defecto `Documentos/PDF Split Certificates` (no Descargas: si el .exe
+    está en Descargas, la carpeta aparecía a su lado). Se puede cambiar con la
+    variable `SPLITPDF_SALIDA` o desde la interfaz.
+    """
+    personalizada = os.environ.get("SPLITPDF_SALIDA") or os.environ.get("SPLITPDF_DESCARGAS")
+    base = Path(personalizada) if personalizada else carpeta_documentos()
+    ruta = base / "PDF Split Certificates"
+    try:
+        ruta.mkdir(parents=True, exist_ok=True)
+        return ruta
+    except OSError:
+        return base
 
 
 ES_WINDOWS = os.name == "nt"

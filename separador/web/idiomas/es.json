@@ -124,5 +124,6 @@
   "exito.resumen": "{pdfs} PDF generados · {paginas} páginas",
   "exito.tiempo": "{segundos} s",
   "exito.descargar_zip": "Descargar ZIP",
-  "destino.descargas": "Se guardará en {carpeta}"
+  "destino.descargas": "Se guardará en {carpeta}",
+  "destino.cambiar": "Cambiar"
 }

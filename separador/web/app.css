@@ -201,8 +201,12 @@ h2 { font-size: .92rem; margin: 0; letter-spacing: -.01em; }
   margin: 8px 0 0; font-size: .75rem; color: var(--texto-suave);
   background: var(--superficie-2); border: 1px dashed var(--borde);
   border-radius: var(--radio-chico); padding: 6px 8px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; min-width: 0;
 }
+.destino #destino-texto {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto;
+}
+.destino .enlace-boton { flex: none; font-size: .75rem; }
 
 /* --- opciones ------------------------------------------------------------ */
 .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }

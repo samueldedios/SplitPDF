@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.10",
+        "fecha": "2026-12-02",
+        "es": [
+            "La salida de los PDF arrastrados va a Documentos/PDF Split Certificates, no junto al ejecutable.",
+            "Puedes elegir otra carpeta de salida desde la ventana; se recuerda.",
+        ],
+        "en": [
+            "Output for dropped PDFs goes to Documents/PDF Split Certificates, not next to the executable.",
+            "You can choose another output folder from the window; it is remembered.",
+        ],
+        "pt": [
+            "A saída dos PDFs arrastados vai para Documentos/PDF Split Certificates, não junto ao executável.",
+            "Você pode escolher outra pasta de saída na janela; ela é lembrada.",
+        ],
+    },
+    {
         "version": "3.9",
         "fecha": "2026-12-02",
         "es": [

@@ -29,6 +29,7 @@ from .. import __version__, preferencias
 from ..errores import codigo_de
 from ..novedades import novedades
 from ..pdf.lector import PDF, PDFError
+from ..plataforma import carpeta_salida_por_defecto
 from ..servicio import Opciones, separar_pdf
 
 MAX_SUBIDA = 300 * 1024 * 1024          # 300 MB por PDF
@@ -266,6 +267,21 @@ class ServidorWeb:
             nuevas.append(entrada)
         return nuevas
 
+    def salida_configurada(self) -> Optional[Path]:
+        """Carpeta elegida por el usuario, si existe y admite escritura."""
+        valor = preferencias.leer().get("salida") or ""
+        if not valor:
+            return None
+        ruta = Path(valor)
+        try:
+            ruta.mkdir(parents=True, exist_ok=True)
+            prueba = ruta / ".prueba-escritura"
+            prueba.write_text("ok", encoding="utf-8")
+            prueba.unlink()
+        except OSError:
+            return None
+        return ruta
+
     def carpeta_para_abrir(self, ruta: str) -> Optional[Path]:
         """Devuelve la carpeta si pertenece a un trabajo o a un PDF registrado."""
         candidata = Path(ruta).resolve()
@@ -283,9 +299,7 @@ class ServidorWeb:
         if not trabajo.local:
             # Archivo subido (arrastrado): el navegador no da la ruta original,
             # así que se guarda en una carpeta visible y permanente.
-            from ..plataforma import carpeta_descargas
-
-            base = carpeta_descargas() / "PDF Split Certificates"
+            base = self.salida_configurada() or carpeta_salida_por_defecto()
             return base / (Path(entrada.nombre).stem + "_separados")
         origen = entrada.ruta.parent
         if trabajo.misma_carpeta:
@@ -487,10 +501,8 @@ class _Manejador(BaseHTTPRequestHandler):
                 return self._error(404, "No encontrado.", "no_encontrado")
             return self._bytes(TIPOS[".json"], _leer_recurso("idiomas/%s.json" % codigo))
         if ruta == "/api/version":
-            from ..plataforma import carpeta_descargas
-
-            destino = str(carpeta_descargas() / "PDF Split Certificates")
-            return self._json(200, {"version": __version__, "descargas": destino})
+            destino = self.app.salida_configurada() or carpeta_salida_por_defecto()
+            return self._json(200, {"version": __version__, "salida": str(destino)})
         if ruta == "/api/preferencias":
             return self._json(200, preferencias.leer())
         if ruta == "/api/novedades":
@@ -614,7 +626,7 @@ class _Manejador(BaseHTTPRequestHandler):
             peticion = self._peticion(16 * 1024)
             if peticion is None:
                 return self._error(400, "Petición no válida.", "peticion")
-            cambios = {str(clave)[:40]: str(valor)[:80]
+            cambios = {str(clave)[:40]: str(valor)[:4096]
                        for clave, valor in peticion.items()
                        if isinstance(valor, (str, int, float))}
             return self._json(200, preferencias.actualizar(**cambios))
@@ -630,6 +642,16 @@ class _Manejador(BaseHTTPRequestHandler):
             if not abrir_carpeta(carpeta):
                 return self._error(500, "No se pudo abrir la carpeta.", "permisos")
             return self._json(200, {"abierta": str(carpeta)})
+        if partes.path == "/api/elegir-carpeta":
+            from .. import dialogos
+
+            self._drenar()
+            actual = self.app.salida_configurada() or carpeta_salida_por_defecto()
+            elegida = dialogos.elegir_carpeta(actual)
+            if elegida is None:
+                return self._json(200, {"cancelado": True, "carpeta": str(actual)})
+            preferencias.actualizar(salida=str(elegida))
+            return self._json(200, {"cancelado": False, "carpeta": str(elegida)})
         if partes.path == "/api/procesar":
             peticion = self._peticion(1024 * 1024)
             if peticion is None:

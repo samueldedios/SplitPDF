@@ -55,7 +55,10 @@
 
       <ul id="lista" class="lista" aria-live="polite"></ul>
       <p id="vacio" class="vacio" data-i18n="lista.vacia">Todavía no has añadido ningún PDF.</p>
-      <p id="destino" class="destino" hidden></p>
+      <div id="destino" class="destino" hidden>
+        <span id="destino-texto"></span>
+        <button type="button" id="destino-cambiar" class="enlace-boton" data-i18n="destino.cambiar" hidden>Cambiar</button>
+      </div>
     </section>
 
     <section class="tarjeta" aria-labelledby="t-opciones">

@@ -178,6 +178,25 @@ class WebTest(unittest.TestCase):
         segunda.read()
         conexion.close()
 
+    def test_carpeta_de_salida_configurada(self):
+        destino_cfg = TMP / "salida_cfg"
+        destino_cfg.mkdir(parents=True, exist_ok=True)
+        datos = json.dumps({"salida": str(destino_cfg)}).encode("utf-8")
+        estado, _, _ = self.pedir("/api/preferencias", "POST", datos,
+                                  {"Content-Type": "application/json"})
+        self.assertEqual(estado, 200)
+        try:
+            entrada = self.subir("sin_frase.pdf")
+            trabajo = self.procesar([entrada["id"]])
+            resumen = self.esperar(trabajo["id"])
+            self.assertEqual(resumen["estado"], "listo", resumen)
+            self.assertTrue(resumen["carpeta"].startswith(str(destino_cfg)),
+                            resumen["carpeta"])
+        finally:
+            from separador import preferencias
+
+            preferencias.guardar({})
+
     def test_elegir_no_desincroniza_la_conexion(self):
         """Regresión: /api/elegir debe consumir el cuerpo y no romper el keep-alive."""
         from separador import dialogos

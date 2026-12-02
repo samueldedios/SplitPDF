@@ -329,8 +329,10 @@ function pintarLista() {
 
 function pintarDestino() {
   const destino = $("destino");
+  const texto = $("destino-texto");
+  const cambiar = $("destino-cambiar");
   const listas = estado.entradas.filter((e) => !e.subiendo);
-  if (MODO !== "escritorio" || !listas.length) {
+  if (!listas.length) {
     destino.hidden = true;
     return;
   }
@@ -338,16 +340,32 @@ function pintarDestino() {
   const subcarpeta = !$("misma_carpeta").checked;
   if (!carpetas.length) {
     // PDF subidos o arrastrados: el navegador no da la ruta original, así que
-    // se guardan en la carpeta de descargas del programa.
-    destino.textContent = t("destino.descargas", { carpeta: estado.descargas || "" });
+    // se guardan en la carpeta de salida configurada.
+    texto.textContent = t("destino.descargas", { carpeta: estado.salida || "" });
+    destino.title = estado.salida || "";
+    cambiar.hidden = false;
   } else if (carpetas.length === 1) {
-    destino.textContent = t(subcarpeta ? "destino.subcarpeta" : "destino.misma",
-                             { carpeta: carpetas[0] });
+    texto.textContent = t(subcarpeta ? "destino.subcarpeta" : "destino.misma",
+                          { carpeta: carpetas[0] });
+    destino.title = carpetas[0];
+    cambiar.hidden = true;
   } else {
-    destino.textContent = t("destino.varias", { n: carpetas.length });
+    texto.textContent = t("destino.varias", { n: carpetas.length });
+    destino.title = carpetas.join(" | ");
+    cambiar.hidden = true;
   }
-  destino.title = carpetas.join(" | ");
   destino.hidden = false;
+}
+
+async function cambiarCarpetaSalida() {
+  try {
+    const datos = await api("/api/elegir-carpeta", { method: "POST" });
+    if (datos.cancelado) return;
+    estado.salida = datos.carpeta || estado.salida;
+    pintarDestino();
+  } catch (e) {
+    aviso(e.message);
+  }
 }
 
 function actualizarBoton() {
@@ -619,6 +637,7 @@ function conectar() {
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
   $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
   $("dlg-extra").addEventListener("click", () => $("dialogo").close());
+  $("destino-cambiar").addEventListener("click", cambiarCarpetaSalida);
   $("acerca").addEventListener("click", mostrarAcerca);
   $("dlg-ok").addEventListener("click", () => $("dialogo").close());
   // Cerrar al pulsar fuera de la tarjeta (Esc ya lo cierra de forma nativa).
@@ -775,7 +794,7 @@ function ajustarModo() {
   try {
     const info = await api("/api/version");
     $("version").textContent = info.version;
-    estado.descargas = info.descargas || "";
+    estado.salida = info.salida || "";
   } catch (_) {
     $("version").textContent = "";
   }

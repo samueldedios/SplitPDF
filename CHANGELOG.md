@@ -3,6 +3,22 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.10] - 2026-12-02
+
+### Añadido
+
+- **Carpeta de salida configurable**: los PDF de archivos arrastrados o subidos
+  se guardan en **`Documentos/PDF Split Certificates`** (antes `Descargas`, que
+  quedaba junto al `.exe` si este estaba en Descargas). Desde la ventana se puede
+  **Cambiar** la carpeta; la elección se guarda en las preferencias.
+- `SPLITPDF_SALIDA` (o `SPLITPDF_DESCARGAS`) permite fijar la carpeta sin tocar
+  la interfaz.
+
+### Corregido
+
+- El endpoint de preferencias truncaba los valores a 80 caracteres, así que una
+  ruta larga se guardaba cortada; ahora admite hasta 4096.
+
 ## [3.9] - 2026-12-02
 
 ### Corregido (auditoría 2026-12-02)
