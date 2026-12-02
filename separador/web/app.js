@@ -336,7 +336,11 @@ function pintarDestino() {
   }
   const carpetas = [...new Set(listas.map((e) => e.carpeta).filter(Boolean))];
   const subcarpeta = !$("misma_carpeta").checked;
-  if (carpetas.length === 1) {
+  if (!carpetas.length) {
+    // PDF subidos o arrastrados: el navegador no da la ruta original, así que
+    // se guardan en la carpeta de descargas del programa.
+    destino.textContent = t("destino.descargas", { carpeta: estado.descargas || "" });
+  } else if (carpetas.length === 1) {
     destino.textContent = t(subcarpeta ? "destino.subcarpeta" : "destino.misma",
                              { carpeta: carpetas[0] });
   } else {
@@ -469,11 +473,11 @@ function mostrarExito(resumen) {
   if (resumen.segundos) detalle.push(t("exito.tiempo", { segundos: resumen.segundos.toFixed(1) }));
   if (resumen.peso_total) detalle.push(formatear(resumen.peso_total));
   if (detalle.length) bloques.push({ p: detalle.join(" · ") });
-  if (resumen.local && resumen.carpeta) {
+  if (resumen.carpeta) {
     bloques.push({ p: t("resumen.guardado", { carpeta: resumen.carpeta }) });
   }
   let extra = null;
-  if (resumen.local && resumen.carpeta) {
+  if (resumen.carpeta) {
     const carpeta = resumen.carpeta;
     extra = { texto: t("accion.abrir_carpeta"), accion: () => abrirCarpeta(carpeta) };
   } else if (resumen.id) {
@@ -545,7 +549,7 @@ function mostrarResultados(resumen) {
   chip(t("resumen.total", { tamano: formatear(resumen.peso_total || 0) }));
   chip(tn("resumen.paginas", resumen.paginas));
   if (resumen.segundos) chip(`${resumen.segundos.toFixed(1)} s`);
-  if (resumen.local && resumen.carpeta) {
+  if (resumen.carpeta) {
     chip(t("resumen.guardado", { carpeta: carpetaCorta(resumen.carpeta) }));
   }
   datos.hidden = false;
@@ -556,7 +560,7 @@ function mostrarResultados(resumen) {
   zip.href = `/api/zip/${resumen.id}?t=${encodeURIComponent(estado.token)}`;
   csv.hidden = false;
   csv.href = `/api/registro/${resumen.id}?t=${encodeURIComponent(estado.token)}`;
-  $("abrir-carpeta").hidden = !(resumen.local && resumen.carpeta);
+  $("abrir-carpeta").hidden = !resumen.carpeta;
   $("abrir-carpeta").dataset.carpeta = resumen.carpeta || "";
 
   if (resumen.avisos && resumen.avisos.length) {
@@ -565,7 +569,7 @@ function mostrarResultados(resumen) {
   } else {
     $("avisos").hidden = true;
   }
-  if (resumen.local && resumen.carpeta) {
+  if (resumen.carpeta) {
     $("subtitulo").textContent = t("resumen.guardado", { carpeta: carpetaCorta(resumen.carpeta) });
   }
 }
@@ -771,6 +775,7 @@ function ajustarModo() {
   try {
     const info = await api("/api/version");
     $("version").textContent = info.version;
+    estado.descargas = info.descargas || "";
   } catch (_) {
     $("version").textContent = "";
   }

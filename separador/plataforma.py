@@ -1,4 +1,4 @@
-﻿"""Diferencias entre sistemas operativos: límites de nombre y abrir carpetas."""
+"""Diferencias entre sistemas operativos: límites de nombre y abrir carpetas."""
 import os
 import subprocess
 import sys
@@ -33,6 +33,33 @@ def abrir_carpeta(ruta):
             subprocess.Popen(["xdg-open", str(ruta)])
     except Exception:
         pass
+
+
+def carpeta_descargas() -> Path:
+    """Carpeta de Descargas del usuario (o su carpeta personal si no hay).
+
+    Se puede forzar otra con la variable de entorno SPLITPDF_DESCARGAS.
+    """
+    personalizada = os.environ.get("SPLITPDF_DESCARGAS")
+    if personalizada:
+        ruta = Path(personalizada)
+        try:
+            ruta.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        return ruta
+    candidatos = [Path.home() / "Downloads"]
+    xdg = os.environ.get("XDG_DOWNLOAD_DIR")
+    if xdg:
+        candidatos.insert(0, Path(xdg))
+    for candidata in candidatos:
+        try:
+            candidata.mkdir(parents=True, exist_ok=True)
+            if candidata.is_dir():
+                return candidata
+        except OSError:
+            continue
+    return Path.home()
 
 
 ES_WINDOWS = os.name == "nt"

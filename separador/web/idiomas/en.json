@@ -123,5 +123,6 @@
   "exito.titulo": "Done!",
   "exito.resumen": "{pdfs} PDFs generated · {paginas} pages",
   "exito.tiempo": "{segundos} s",
-  "exito.descargar_zip": "Download ZIP"
+  "exito.descargar_zip": "Download ZIP",
+  "destino.descargas": "Will be saved to {carpeta}"
 }

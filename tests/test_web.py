@@ -34,7 +34,9 @@ class WebTest(unittest.TestCase):
         make_test_pdfs.make_all(TMP / "pdfs")
         os.environ["SEPARADOR_TMP"] = str(TMP / "trabajo")
         os.environ["SPLITPDF_ESTADO"] = str(TMP / "estado")
+        os.environ["SPLITPDF_DESCARGAS"] = str(TMP / "descargas")
         shutil.rmtree(TMP / "estado", ignore_errors=True)
+        shutil.rmtree(TMP / "descargas", ignore_errors=True)
         cls.servidor = ServidorWeb(puerto=0, abrir_navegador=False,
                                    registro=lambda *_: None)
         cls.servidor.iniciar()
@@ -46,6 +48,7 @@ class WebTest(unittest.TestCase):
         cls.servidor.detener()
         os.environ.pop("SEPARADOR_TMP", None)
         os.environ.pop("SPLITPDF_ESTADO", None)
+        os.environ.pop("SPLITPDF_DESCARGAS", None)
 
     # --- utilidades ------------------------------------------------------
     def pedir(self, ruta, metodo="GET", datos=None, cabeceras=None, token=True):
@@ -231,6 +234,13 @@ class WebTest(unittest.TestCase):
         with zipfile.ZipFile(BytesIO(zip_bytes)) as z:
             nombres = z.namelist()
         self.assertEqual(len(nombres), 6)
+
+        # Un PDF subido (arrastrado) se guarda en la carpeta de descargas del
+        # programa, no en el temporal de trabajo.
+        self.assertIn("PDF Split Certificates", resumen["carpeta"])
+        self.assertTrue(Path(resumen["carpeta"]).is_dir())
+        self.assertEqual(len(list(Path(resumen["carpeta"]).glob("*.pdf"))), 6)
+        self.assertNotIn(str(TMP / "trabajo"), resumen["carpeta"])
         self.assertIn("Maria_de_la_Cruz_Gomez.pdf", nombres)
 
         _, _, registro = self.pedir("/api/registro/%s" % trabajo["id"])

@@ -281,7 +281,12 @@ class ServidorWeb:
     def _carpeta_de_salida(self, trabajo: Trabajo, indice: int) -> Path:
         entrada = trabajo.entradas[indice - 1]
         if not trabajo.local:
-            return trabajo.carpeta / ("salida%02d" % indice)
+            # Archivo subido (arrastrado): el navegador no da la ruta original,
+            # así que se guarda en una carpeta visible y permanente.
+            from ..plataforma import carpeta_descargas
+
+            base = carpeta_descargas() / "PDF Split Certificates"
+            return base / (Path(entrada.nombre).stem + "_separados")
         origen = entrada.ruta.parent
         if trabajo.misma_carpeta:
             return origen
@@ -463,7 +468,10 @@ class _Manejador(BaseHTTPRequestHandler):
                 return self._error(404, "No encontrado.", "no_encontrado")
             return self._bytes(TIPOS[".json"], _leer_recurso("idiomas/%s.json" % codigo))
         if ruta == "/api/version":
-            return self._json(200, {"version": __version__})
+            from ..plataforma import carpeta_descargas
+
+            destino = str(carpeta_descargas() / "PDF Split Certificates")
+            return self._json(200, {"version": __version__, "descargas": destino})
         if ruta == "/api/preferencias":
             return self._json(200, preferencias.leer())
         if ruta == "/api/novedades":

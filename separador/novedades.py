@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.8.1",
+        "fecha": "2026-12-02",
+        "es": [
+            "Los PDF que arrastras se guardan en Descargas/PDF Split Certificates, no en una carpeta temporal.",
+            "El aviso de destino ya no dice «0 carpetas de origen».",
+        ],
+        "en": [
+            "Dropped PDFs are saved to Downloads/PDF Split Certificates, not a temporary folder.",
+            "The destination hint no longer says “0 source folders”.",
+        ],
+        "pt": [
+            "Os PDFs arrastados são salvos em Downloads/PDF Split Certificates, não em uma pasta temporária.",
+            "O aviso de destino não diz mais «0 pastas de origem».",
+        ],
+    },
+    {
         "version": "3.8",
         "fecha": "2026-12-02",
         "es": [

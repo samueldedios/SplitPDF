@@ -3,6 +3,17 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.8.1] - 2026-12-02
+
+### Corregido
+
+- **Los PDF soltados se guardaban en la carpeta temporal** (y se borraban al
+  cerrar), porque el navegador no entrega la ruta original. Ahora se guardan en
+  **Descargas/PDF Split Certificates/`<nombre>_separados`**, una carpeta visible
+  y permanente, y «Abrir carpeta» funciona también con archivos arrastrados.
+- El aviso de destino ya no muestra «Se guardará junto a cada PDF (0 carpetas de
+  origen)»: cuando el archivo viene por arrastre indica la carpeta de descargas.
+
 ## [3.8] - 2026-12-02
 
 ### Añadido
