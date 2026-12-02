@@ -3,6 +3,19 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.5.1] - 2026-12-02
+
+### Corregido
+
+- **La ventana de bienvenida reaparecía en cada arranque**: la marca se
+  guardaba en `localStorage`, que el navegador separa por origen (incluye el
+  puerto), y el servidor usa un puerto aleatorio cada vez. Ahora la preferencia
+  se guarda en disco, en la carpeta de datos del usuario
+  (`%LOCALAPPDATA%\PDFSplitCertificates\preferencias.json` en Windows), y se
+  sirve por `/api/preferencias`.
+- La ventana se puede cerrar con el botón, con `Esc` o pulsando fuera de la
+  tarjeta.
+
 ## [3.5] - 2026-12-02
 
 ### Añadido

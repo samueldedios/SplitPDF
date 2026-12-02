@@ -7,6 +7,20 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.5.1",
+        "fecha": "2026-12-02",
+        "es": [
+            "La ventana de bienvenida ya no reaparece en cada arranque.",
+            "La preferencia se guarda en el equipo, no en el navegador.",
+            "Se puede cerrar con el botón, con Esc o pulsando fuera.",
+        ],
+        "en": [
+            "The welcome window no longer reappears on every launch.",
+            "The preference is stored on the computer, not in the browser.",
+            "It can be closed with the button, Esc, or by clicking outside.",
+        ],
+    },
+    {
         "version": "3.5",
         "fecha": "2026-12-02",
         "es": [

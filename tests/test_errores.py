@@ -64,5 +64,32 @@ class NovedadesTest(unittest.TestCase):
         self.assertTrue(info["cambios"])
 
 
+class PreferenciasTest(unittest.TestCase):
+    def test_guardar_leer_y_actualizar(self):
+        import os
+        import shutil
+
+        from separador import preferencias
+
+        anterior = os.environ.get("SPLITPDF_ESTADO")
+        carpeta = RAIZ / ".tmp" / "estado-test"
+        shutil.rmtree(carpeta, ignore_errors=True)
+        os.environ["SPLITPDF_ESTADO"] = str(carpeta)
+        try:
+            self.assertEqual(preferencias.leer(), {})
+            preferencias.actualizar(bienvenida="3.5")
+            self.assertEqual(preferencias.leer()["bienvenida"], "3.5")
+            self.assertTrue(preferencias.archivo().is_file())
+            datos = preferencias.actualizar(idioma="en")
+            self.assertEqual(datos["idioma"], "en")
+            self.assertEqual(datos["bienvenida"], "3.5")
+        finally:
+            if anterior is None:
+                os.environ.pop("SPLITPDF_ESTADO", None)
+            else:
+                os.environ["SPLITPDF_ESTADO"] = anterior
+            shutil.rmtree(carpeta, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

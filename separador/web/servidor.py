@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
-from .. import __version__
+from .. import __version__, preferencias
 from ..errores import codigo_de
 from ..novedades import novedades
 from ..pdf.lector import PDF, PDFError
@@ -459,6 +459,8 @@ class _Manejador(BaseHTTPRequestHandler):
             return self._bytes(TIPOS[".json"], _leer_recurso("idiomas/%s.json" % codigo))
         if ruta == "/api/version":
             return self._json(200, {"version": __version__})
+        if ruta == "/api/preferencias":
+            return self._json(200, preferencias.leer())
         if ruta == "/api/novedades":
             idioma = (consulta.get("idioma") or ["es"])[0]
             return self._json(200, novedades(idioma))
@@ -549,6 +551,15 @@ class _Manejador(BaseHTTPRequestHandler):
                 return self._error(400, str(e), codigo_de(e))
             return self._json(200, {"cancelado": False,
                                     "archivos": [e.json() for e in entradas]})
+        if partes.path == "/api/preferencias":
+            try:
+                peticion = json.loads(self._cuerpo(16 * 1024) or b"{}")
+            except (ValueError, json.JSONDecodeError):
+                return self._error(400, "Petición no válida.", "peticion")
+            cambios = {str(clave)[:40]: str(valor)[:80]
+                       for clave, valor in peticion.items()
+                       if isinstance(valor, (str, int, float))}
+            return self._json(200, preferencias.actualizar(**cambios))
         if partes.path == "/api/abrir-carpeta":
             from ..plataforma import abrir_carpeta
 

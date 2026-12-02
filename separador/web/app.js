@@ -191,6 +191,25 @@ function mostrarError(codigo, detalle) {
   abrirDialogo(t("error.titulo") + " · " + t(clave + ".titulo"), bloques, t("dlg.cerrar"));
 }
 
+async function preferenciasLeer() {
+  try {
+    const respuesta = await fetch("/api/preferencias", { headers: { "X-Token": estado.token } });
+    if (respuesta.ok) return await respuesta.json();
+  } catch (_) { /* sin servidor: se usa localStorage */ }
+  return { bienvenida: localStorage.getItem("bienvenida") || "" };
+}
+
+async function preferenciasGuardar(datos) {
+  for (const clave in datos) localStorage.setItem(clave, String(datos[clave]));
+  try {
+    await fetch("/api/preferencias", {
+      method: "POST",
+      headers: { "X-Token": estado.token, "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+  } catch (_) { /* queda la copia local */ }
+}
+
 async function mostrarBienvenida(forzar) {
   let info;
   try {
@@ -200,9 +219,11 @@ async function mostrarBienvenida(forzar) {
   } catch (_) {
     return;
   }
-  const vista = localStorage.getItem("bienvenida");
-  if (!forzar && vista === info.version) return;
-  localStorage.setItem("bienvenida", info.version);
+  // La preferencia vive en el servidor: el puerto cambia en cada arranque y
+  // localStorage no se comparte entre orígenes distintos.
+  const prefs = await preferenciasLeer();
+  if (!forzar && prefs.bienvenida === info.version) return;
+  await preferenciasGuardar({ bienvenida: info.version });
   abrirDialogo(t("bienvenida.titulo"), [
     { p: t("bienvenida.version", { version: info.version }) },
     { h3: t("bienvenida.novedades") },
@@ -531,6 +552,13 @@ function conectar() {
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
   $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
   $("dlg-ok").addEventListener("click", () => $("dialogo").close());
+  // Cerrar al pulsar fuera de la tarjeta (Esc ya lo cierra de forma nativa).
+  $("dialogo").addEventListener("click", (evento) => {
+    const caja = $("dialogo").getBoundingClientRect();
+    const fuera = evento.clientX < caja.left || evento.clientX > caja.right
+      || evento.clientY < caja.top || evento.clientY > caja.bottom;
+    if (fuera) $("dialogo").close();
+  });
   $("tema").addEventListener("click", () => {
     const actual = document.documentElement.dataset.tema === "oscuro";
     estado.tema = actual ? "claro" : "oscuro";

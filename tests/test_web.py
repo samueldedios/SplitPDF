@@ -33,6 +33,8 @@ class WebTest(unittest.TestCase):
         (TMP / "pdfs").mkdir(parents=True, exist_ok=True)
         make_test_pdfs.make_all(TMP / "pdfs")
         os.environ["SEPARADOR_TMP"] = str(TMP / "trabajo")
+        os.environ["SPLITPDF_ESTADO"] = str(TMP / "estado")
+        shutil.rmtree(TMP / "estado", ignore_errors=True)
         cls.servidor = ServidorWeb(puerto=0, abrir_navegador=False,
                                    registro=lambda *_: None)
         cls.servidor.iniciar()
@@ -43,6 +45,7 @@ class WebTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.servidor.detener()
         os.environ.pop("SEPARADOR_TMP", None)
+        os.environ.pop("SPLITPDF_ESTADO", None)
 
     # --- utilidades ------------------------------------------------------
     def pedir(self, ruta, metodo="GET", datos=None, cabeceras=None, token=True):
@@ -143,6 +146,19 @@ class WebTest(unittest.TestCase):
         estado, _, cuerpo = self.pedir("/api/novedades?idioma=en", token=False)
         self.assertEqual(estado, 200)
         self.assertNotEqual(datos["cambios"], json.loads(cuerpo)["cambios"])
+
+    def test_preferencias(self):
+        estado, _, cuerpo = self.pedir("/api/preferencias")
+        self.assertEqual(estado, 200)
+        self.assertEqual(json.loads(cuerpo), {})
+        datos = json.dumps({"bienvenida": "3.5"}).encode("utf-8")
+        estado, _, cuerpo = self.pedir("/api/preferencias", metodo="POST", datos=datos,
+                                       cabeceras={"Content-Type": "application/json"})
+        self.assertEqual(estado, 200)
+        self.assertEqual(json.loads(cuerpo)["bienvenida"], "3.5")
+        # se conserva para el siguiente arranque (otro puerto, mismo archivo)
+        estado, _, cuerpo = self.pedir("/api/preferencias")
+        self.assertEqual(json.loads(cuerpo)["bienvenida"], "3.5")
 
     def test_error_con_codigo(self):
         estado, _, cuerpo = self.pedir("/api/estado/inexistente")
