@@ -32,14 +32,16 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 
 | Plataforma | Archivo | Requisitos |
 |---|---|---|
-| Windows (recomendado) | [`Split Certificates PDF.exe`](../../releases/latest) desde **Releases** | ninguno (no instala) |
+| Windows (recomendado) | [`Split Certificates PDF.exe` (v3.2)](https://github.com/samueldedios/SplitPDF/releases/download/v3.2/Split.Certificates.PDF.exe) — portable, sin instalación | ninguno |
 | macOS | `Split Certificates PDF.command` del código fuente | Python 3 |
 | Linux | `split-certificates-pdf.sh` del código fuente | Python 3 |
 | Cualquiera | `pipx install .` → comando `split-certificates-pdf` | Python 3.8+ |
 
 > Los ejecutables se publican en **[Releases](../../releases)**, no dentro del
 > árbol de Git, para que el repositorio se mantenga ligero y cada versión tenga
-> su binario y sus notas asociados.
+> su binario y sus notas asociados. GitHub guarda el binario como
+> `Split.Certificates.PDF.exe` (sustituye los espacios por puntos): es el mismo
+> programa que `Split Certificates PDF.exe` del código fuente.
 
 ## Inicio rápido
 
