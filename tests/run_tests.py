@@ -65,7 +65,8 @@ def paginas_pdf(ruta):
 def nombre_valido(nombre):
     if " " in nombre or "-" in nombre:
         return False
-    if nombre.startswith("_") or nombre.removesuffix(".pdf").endswith("_"):
+    base = nombre[:-4] if nombre.endswith(".pdf") else nombre
+    if nombre.startswith("_") or base.endswith("_"):
         return False
     return bool(re.fullmatch(r"[^\\/:*?\"<>|]+\.pdf", nombre))
 
