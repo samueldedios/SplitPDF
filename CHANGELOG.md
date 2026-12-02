@@ -3,6 +3,27 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.3] - 2026-12-01
+
+### Añadido
+
+- **Interfaz en español e inglés**: selector de idioma en la cabecera,
+  detección del idioma del sistema (`navigator.languages`), preferencia
+  recordada en `localStorage`, atributo `<html lang>` y plurales con
+  `Intl.PluralRules`.
+- Catálogos de traducción en `separador/web/idiomas/{es,en}.json` y ruta
+  `/idiomas/<código>.json` en el servidor local.
+- Guía [docs/idiomas.md](docs/idiomas.md) para añadir un idioma.
+- Guía [docs/ejecutables.md](docs/ejecutables.md): compilar y publicar en
+  Windows, macOS y Linux, firma de código y falsos positivos de antivirus.
+
+### Cambios
+
+- El ejecutable de Windows se llama **`Split_Certificates_PDF.exe`** (guiones
+  bajos en lugar de espacios), igual que los artefactos de macOS y Linux.
+- `build.py` incluye la carpeta `idiomas/` en el ejecutable y
+  `pyproject.toml` la empaqueta en el wheel.
+
 ## [3.2] - 2026-12-01
 
 ### Cambios

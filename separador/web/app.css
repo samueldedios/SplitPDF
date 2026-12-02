@@ -95,6 +95,24 @@ h1 { font-size: 1.15rem; margin: 0; letter-spacing: -.02em; }
 .boton-icono:hover { color: var(--texto); border-color: color-mix(in srgb, var(--acento) 40%, var(--borde)); }
 .boton-icono svg { width: 18px; height: 18px; }
 
+.idioma { display: inline-flex; align-items: center; }
+.idioma select {
+  height: 34px; padding: 0 26px 0 10px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--superficie);
+  color: var(--texto-suave); font: inherit; font-size: .8rem; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.idioma select:hover,
+.idioma select:focus-visible {
+  color: var(--texto);
+  border-color: color-mix(in srgb, var(--acento) 40%, var(--borde));
+}
+
 /* --- estructura de una sola pantalla ------------------------------------ */
 .app {
   display: grid;

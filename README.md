@@ -23,6 +23,8 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
   una sola pantalla. Si no hay motor compatible, se abre en el navegador.
 - **Guarda junto al PDF original**: por defecto crea `<nombre>_separados` en la
   misma carpeta del archivo de entrada.
+- **Interfaz en español e inglés**, con detección del idioma del sistema y
+  selector en la cabecera (el registro técnico se mantiene en español).
 - **Sin dependencias**: solo la biblioteca estándar de Python (3.8+). El motor
   de lectura y escritura de PDF está implementado en el propio proyecto.
 - También funciona como **programa de consola** y como **biblioteca**.
@@ -32,16 +34,15 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 
 | Plataforma | Archivo | Requisitos |
 |---|---|---|
-| Windows (recomendado) | [`Split Certificates PDF.exe` (v3.2)](https://github.com/samueldedios/SplitPDF/releases/download/v3.2/Split.Certificates.PDF.exe) — portable, sin instalación | ninguno |
-| macOS | `Split Certificates PDF.command` del código fuente | Python 3 |
-| Linux | `split-certificates-pdf.sh` del código fuente | Python 3 |
-| Cualquiera | `pipx install .` → comando `split-certificates-pdf` | Python 3.8+ |
+| Windows (recomendado) | [`Split_Certificates_PDF.exe`](../../releases/latest) — portable, sin instalación | ninguno |
+| macOS | `Split_Certificates_PDF-macos-arm64.zip` desde **Releases** | ninguno |
+| Linux | `Split_Certificates_PDF-linux-x64.tar.gz` desde **Releases** | ninguno |
+| Cualquiera con Python | `pipx install .` → comando `split-certificates-pdf` | Python 3.8+ |
 
 > Los ejecutables se publican en **[Releases](../../releases)**, no dentro del
 > árbol de Git, para que el repositorio se mantenga ligero y cada versión tenga
-> su binario y sus notas asociados. GitHub guarda el binario como
-> `Split.Certificates.PDF.exe` (sustituye los espacios por puntos): es el mismo
-> programa que `Split Certificates PDF.exe` del código fuente.
+> su binario y sus notas asociados. Cada versión incluye un `SHA256SUMS.txt`
+> para verificar la descarga.
 
 ## Inicio rápido
 
@@ -64,6 +65,8 @@ split-certificates-pdf a.pdf b.pdf --lista-envio lista.csv
 |---|---|
 | [docs/manual.md](docs/manual.md) | Manual de usuario completo: opciones, detección de nombres, límites y solución de problemas |
 | [docs/arquitectura.md](docs/arquitectura.md) | Módulos, flujo de datos, motor PDF y decisiones de diseño |
+| [docs/idiomas.md](docs/idiomas.md) | Cómo funciona la traducción y cómo añadir un idioma |
+| [docs/ejecutables.md](docs/ejecutables.md) | Compilar y publicar en Windows, macOS y Linux; firma y antivirus |
 | [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
 | [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |

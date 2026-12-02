@@ -1,14 +1,14 @@
-SPLIT CERTIFICATES PDF 3.2
+SPLIT CERTIFICATES PDF 3.3
 ==========================
 Un PDF por participante, con su nombre en el archivo.
 Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
 
 FORMAS DE USO
-  1) Ventana propia (recomendada): doble clic en "Split Certificates PDF.exe"
+  1) Ventana propia (recomendada): doble clic en "Split_Certificates_PDF.exe"
      (Windows) o en el lanzador de tu sistema. Se abre una ventana de la
      aplicación, no una pestaña del navegador.
   2) Arrastrar el PDF sobre el .exe/.bat/.command/.sh: proceso directo.
-  3) Consola: "Split Certificates PDF.exe" certificados.pdf  (o python -m separador).
+  3) Consola: "Split_Certificates_PDF.exe" certificados.pdf  (o python -m separador).
   4) Instalado: pipx install .  ->  comando "split-certificates-pdf".
 
 QUÉ HACE
@@ -26,7 +26,7 @@ REQUISITOS
 
 VENTANA PROPIA (3 pasos, todo en una pantalla)
   1. Abre el programa sin argumentos:
-       Windows: doble clic en "Split Certificates PDF.exe"
+       Windows: doble clic en "Split_Certificates_PDF.exe"
        macOS:   doble clic en "Split Certificates PDF.command"
        Linux:   ./split-certificates-pdf.sh   (o python3 -m separador)
      Se abre una ventana independiente (sin pestañas, sin barra de direcciones,
@@ -57,7 +57,7 @@ VENTANA PROPIA (3 pasos, todo en una pantalla)
   Para usar un puerto fijo:   --puerto 8765
 
 USO CON EL .EXE ARRASTRANDO UN PDF
-  1. Arrastra el PDF sobre "Split Certificates PDF.exe".
+  1. Arrastra el PDF sobre "Split_Certificates_PDF.exe".
   2. Se procesa en la ventana negra, mostrando el avance.
   3. Se crea "<nombre_del_pdf>_separados" junto al PDF, con un PDF por persona
      y "_registro.csv" (página, nombre detectado, archivo, método).
@@ -119,7 +119,7 @@ OPCIONES (consola)
   py split_certificates_pdf.py --web                             interfaz gráfica
   py split_certificates_pdf.py --help                            ayuda completa
 
-  Con el .exe, sustituye "py split_certificates_pdf.py" por "Split Certificates PDF.exe".
+  Con el .exe, sustituye "py split_certificates_pdf.py" por "Split_Certificates_PDF.exe".
 
 CÓMO DETECTA EL NOMBRE (en este orden)
   1. --nombres archivo.txt / .csv: un nombre por página, en orden.
@@ -184,6 +184,13 @@ CÓMO FUNCIONA POR DENTRO (resumen técnico)
     HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
     token de sesión, validación de Host y descargas por streaming.
 
+CAMBIOS DE LA VERSIÓN 3.3
+  - Interfaz en español e inglés: elige el idioma del sistema al abrir y puedes
+    cambiarlo en la cabecera; se recuerda para la próxima vez.
+  - El ejecutable de Windows se llama Split_Certificates_PDF.exe (guiones bajos)
+    y hay binarios publicados para macOS y Linux.
+  - Guías nuevas en docs/: idiomas.md y ejecutables.md.
+
 CAMBIOS DE LA VERSIÓN 3.2
   - El programa pasa a llamarse "Split Certificates PDF" (antes "Separar
     certificados"), igual que el repositorio. Cambian el ejecutable, los
@@ -230,7 +237,7 @@ CAMBIOS DE LA VERSIÓN 2.0
     --sin-acentos; versión .exe portable.
 
 ARCHIVOS
-  Split Certificates PDF.exe      portable para Windows, sin Python
+  Split_Certificates_PDF.exe      portable para Windows, sin Python
   Split Certificates PDF.bat      lanzador Windows
   Split Certificates PDF.command  lanzador macOS
   split-certificates-pdf.sh       lanzador Linux

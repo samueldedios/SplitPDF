@@ -31,7 +31,7 @@ funciona igual.
 1. **Ventana propia (recomendada).** Doble clic en el ejecutable o lanzador.
 2. **Arrastrar y soltar.** Arrastra el PDF sobre el `.exe`, `.bat`, `.command`
    o `.sh` y se procesa en la consola.
-3. **Consola.** `Split Certificates PDF.exe certificados.pdf`
+3. **Consola.** `Split_Certificates_PDF.exe certificados.pdf`
    (o `python -m separador certificados.pdf`).
 4. **Instalado.** `pipx install .` y luego el comando `split-certificates-pdf`.
 
@@ -192,3 +192,13 @@ Si macOS bloquea el lanzador: clic derecho > Abrir, o
 El programa no se conecta a internet, no envía datos y no recopila estadísticas.
 El servidor de la interfaz escucha solo en `127.0.0.1`, exige un token aleatorio
 por sesión y borra su carpeta de trabajo al cerrar.
+
+## 13. Idiomas
+
+La interfaz está en **español** e **inglés**. Al abrir el programa se usa el
+idioma del sistema (si es uno de los disponibles) o español; el selector de la
+cabecera permite cambiarlo en cualquier momento y la elección se recuerda para
+las próximas veces.
+
+El registro técnico (progreso página a página y avisos del motor) se muestra en
+español. Para añadir otro idioma, consulta [idiomas.md](idiomas.md).

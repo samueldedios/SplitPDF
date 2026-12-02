@@ -66,7 +66,7 @@ separador/
 ├── plataforma.py           diferencias por sistema
 ├── escritorio.py           ventana de aplicación
 ├── dialogos.py             diálogos nativos
-├── web/                    interfaz local (HTTP + SSE)
+├── web/                    interfaz local (HTTP + SSE) e idiomas/{es,en}.json
 └── pdf/                    motor PDF propio
 tests/                      pruebas y PDFs de ejemplo
 docs/                       manual, arquitectura y esta guía
@@ -85,7 +85,7 @@ Genera en `dist/`:
 
 | Sistema | Artefacto |
 |---|---|
-| Windows | `Split Certificates PDF.exe` (un archivo, sin Python) |
+| Windows | `Split_Certificates_PDF.exe` (un archivo, sin Python) |
 | macOS | binario `Split Certificates PDF` |
 | Linux | binario `Split Certificates PDF` y `.tar.gz` |
 
@@ -115,7 +115,7 @@ salen de `assets/version_info.txt`.
 4. Compila el ejecutable y compruébalo:
 
    ```powershell
-   (Get-Item "dist\Split Certificates PDF.exe").VersionInfo.ProductVersion
+   (Get-Item "dist\Split_Certificates_PDF.exe").VersionInfo.ProductVersion
    ```
 
 5. Crea la etiqueta y súbela:
@@ -126,7 +126,7 @@ salen de `assets/version_info.txt`.
    ```
 
 6. Crea el *release* en GitHub con `v3.2`, adjunta
-   `dist/Split Certificates PDF.exe` y pega las notas del changelog.
+   `dist/Split_Certificates_PDF.exe` y pega las notas del changelog.
 
 La etiqueta dispara `compilar` y `paquete`, que dejan los artefactos de cada
 sistema como *artifacts* del workflow.

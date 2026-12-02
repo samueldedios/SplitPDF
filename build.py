@@ -9,7 +9,7 @@ Uso:
     python3 build.py       (macOS / Linux)
 
 Genera en ./dist:
-    Windows : "Split Certificates PDF.exe"  (un solo archivo, sin Python)
+    Windows : "Split_Certificates_PDF.exe"  (un solo archivo, sin Python)
     macOS   : binario "Split Certificates PDF" + "Split Certificates PDF.app"
     Linux   : binario "Split Certificates PDF" + .tar.gz
 """
@@ -24,7 +24,7 @@ RAIZ = Path(__file__).resolve().parent
 APP = RAIZ / "split_certificates_pdf.py"
 DIST = RAIZ / "dist"
 TRABAJO = RAIZ / "build"
-NOMBRE = "Split Certificates PDF"
+NOMBRE = "Split_Certificates_PDF"
 
 
 def ejecutar(orden, **kw):
@@ -59,6 +59,9 @@ def pyinstaller(extra):
     web = RAIZ / "separador" / "web"
     for recurso in ("index.html", "app.css", "app.js", "favicon.svg"):
         base += ["--add-data", "%s%s%s" % (web / recurso, os.pathsep, "separador/web")]
+    idiomas = web / "idiomas"
+    if idiomas.is_dir():
+        base += ["--add-data", "%s%s%s" % (idiomas, os.pathsep, "separador/web/idiomas")]
     ejecutar(base + extra)
 
 

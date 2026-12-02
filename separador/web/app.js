@@ -4,6 +4,9 @@
 const params = new URLSearchParams(location.search);
 const MODO = location.pathname.indexOf("/escritorio") === 0 ? "escritorio" : "navegador";
 
+const IDIOMAS = ["es", "en"];
+const DINAMICOS = new Set(["estado", "consola", "fase"]);
+
 const estado = {
   token: params.get("t") || "",
   entradas: [],
@@ -17,6 +20,90 @@ const estado = {
 const $ = (id) => document.getElementById(id);
 const SALTO = String.fromCharCode(10);
 
+let idioma = "es";
+let catalogo = {};
+
+// --- idiomas ----------------------------------------------------------------
+function idiomaPreferido() {
+  const guardado = (localStorage.getItem("idioma") || "").toLowerCase();
+  if (IDIOMAS.includes(guardado)) return guardado;
+  const preferidos = navigator.languages && navigator.languages.length
+    ? navigator.languages
+    : [navigator.language || "es"];
+  for (const preferido of preferidos) {
+    const base = String(preferido).toLowerCase().split("-")[0];
+    if (IDIOMAS.includes(base)) return base;
+  }
+  return "es";
+}
+
+async function cargarCatalogo(codigo) {
+  const respuesta = await fetch("idiomas/" + codigo + ".json", { cache: "no-cache" });
+  if (!respuesta.ok) throw new Error("No se pudo cargar el idioma " + codigo);
+  return respuesta.json();
+}
+
+function t(clave, datos) {
+  let texto = catalogo[clave];
+  if (texto === undefined) return clave;
+  if (datos) {
+    for (const nombre in datos) {
+      texto = texto.split("{" + nombre + "}").join(String(datos[nombre]));
+    }
+  }
+  return texto;
+}
+
+function tn(clave, numero, datos) {
+  const categoria = new Intl.PluralRules(idioma).select(numero);
+  const sufijo = categoria === "one" ? "_uno" : "_otros";
+  const conPlural = clave + sufijo;
+  const elegida = catalogo[conPlural] !== undefined ? conPlural : clave;
+  return t(elegida, Object.assign({ n: numero }, datos || {}));
+}
+
+function aplicarIdioma() {
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-i18n]").forEach((elemento) => {
+    if (DINAMICOS.has(elemento.id)) return;
+    elemento.textContent = t(elemento.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((elemento) => {
+    elemento.setAttribute("aria-label", t(elemento.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((elemento) => {
+    elemento.setAttribute("placeholder", t(elemento.dataset.i18nPlaceholder));
+  });
+  $("idioma").value = idioma;
+}
+
+async function cambiarIdioma(codigo) {
+  if (!IDIOMAS.includes(codigo)) return;
+  idioma = codigo;
+  localStorage.setItem("idioma", codigo);
+  try {
+    catalogo = await cargarCatalogo(codigo);
+  } catch (_) {
+    /* se conserva el catálogo anterior */
+  }
+  aplicarIdioma();
+  aplicarTema();
+  if (!estado.procesando) {
+    if (!estado.entradas.length) {
+      $("consola").textContent = t("consola.vacio");
+      delete $("consola").dataset.vacio;
+    }
+    fase($("fase").dataset.clave || "fase.espera");
+    if (estado.resultado && estado.resultado.local && estado.resultado.carpeta) {
+      $("subtitulo").textContent = t("resumen.guardado", {
+        carpeta: carpetaCorta(estado.resultado.carpeta),
+      });
+    }
+    pintarLista();
+  }
+}
+
+// --- utilidades -------------------------------------------------------------
 const formatear = (bytes) => {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
@@ -53,16 +140,9 @@ function aplicarTema() {
   const oscuroSistema = matchMedia("(prefers-color-scheme: dark)").matches;
   const oscuro = estado.tema === "oscuro" || (estado.tema === "auto" && oscuroSistema);
   document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
-  $("tema").setAttribute("aria-label", oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+  $("tema").setAttribute("data-i18n-aria", oscuro ? "tema.claro" : "tema.oscuro");
+  $("tema").setAttribute("aria-label", t(oscuro ? "tema.claro" : "tema.oscuro"));
 }
-$("tema").addEventListener("click", () => {
-  const actual = document.documentElement.dataset.tema === "oscuro";
-  estado.tema = actual ? "claro" : "oscuro";
-  localStorage.setItem("tema", estado.tema);
-  aplicarTema();
-});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
-aplicarTema();
 
 // --- lista de archivos ------------------------------------------------------
 function pintarLista() {
@@ -88,9 +168,12 @@ function pintarLista() {
     const meta = document.createElement("span");
     meta.className = "meta";
     if (entrada.subiendo) {
-      meta.textContent = "Subiendo…";
+      meta.textContent = t("lista.subiendo");
     } else {
-      const detalle = `${entrada.paginas} pág. · ${formatear(entrada.tamano)}`;
+      const detalle = t("lista.meta", {
+        paginas: entrada.paginas,
+        tamano: formatear(entrada.tamano),
+      });
       meta.textContent = entrada.local && entrada.carpeta
         ? `${detalle} · ${carpetaCorta(entrada.carpeta)}`
         : detalle;
@@ -101,7 +184,7 @@ function pintarLista() {
     quitar.type = "button";
     quitar.className = "quitar";
     quitar.textContent = "✕";
-    quitar.setAttribute("aria-label", "Quitar " + entrada.nombre);
+    quitar.setAttribute("aria-label", t("lista.quitar", { nombre: entrada.nombre }));
     quitar.disabled = estado.procesando;
     quitar.addEventListener("click", () => eliminar(entrada));
 
@@ -122,11 +205,10 @@ function pintarDestino() {
   const carpetas = [...new Set(listas.map((e) => e.carpeta).filter(Boolean))];
   const subcarpeta = !$("misma_carpeta").checked;
   if (carpetas.length === 1) {
-    destino.textContent = subcarpeta
-      ? `Se guardará en: ${carpetas[0]} · una subcarpeta por PDF`
-      : `Se guardará en: ${carpetas[0]} · misma carpeta del PDF`;
+    destino.textContent = t(subcarpeta ? "destino.subcarpeta" : "destino.misma",
+                             { carpeta: carpetas[0] });
   } else {
-    destino.textContent = `Se guardará junto a cada PDF (${carpetas.length} carpetas de origen).`;
+    destino.textContent = t("destino.varias", { n: carpetas.length });
   }
   destino.title = carpetas.join(" | ");
   destino.hidden = false;
@@ -136,9 +218,7 @@ function actualizarBoton() {
   const listos = estado.entradas.filter((e) => !e.subiendo).length;
   $("procesar").disabled = estado.procesando || listos === 0;
   if (!estado.procesando) {
-    $("estado").textContent = listos === 0
-      ? "Añade un PDF para empezar."
-      : `${listos} PDF listo${listos === 1 ? "" : "s"} para separar.`;
+    $("estado").textContent = listos === 0 ? t("estado.anade") : tn("estado.listo", listos);
   }
 }
 
@@ -159,12 +239,14 @@ async function eliminar(entrada) {
 async function elegirNativo() {
   if (estado.procesando) return;
   try {
-    const datos = await api("/api/elegir", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const datos = await api("/api/elegir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
     if (datos.cancelado) return;
     if (!datos.archivos || !datos.archivos.length) {
-      if (datos.disponible === false) {
-        aviso("No se pudo abrir el diálogo del sistema; usa el navegador o elige la carpeta manualmente.");
-      }
+      if (datos.disponible === false) aviso(t("aviso.sin_dialogo"));
       return;
     }
     for (const archivo of datos.archivos) {
@@ -180,9 +262,12 @@ async function elegirNativo() {
 
 async function subirArchivos(archivos) {
   const pdfs = [...archivos].filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
-  if (!pdfs.length) { aviso("Elige archivos PDF."); return; }
+  if (!pdfs.length) { aviso(t("aviso.elige_pdf")); return; }
   for (const archivo of pdfs) {
-    if (archivo.size > 300 * 1024 * 1024) { aviso(`${archivo.name} supera los 300 MB.`); continue; }
+    if (archivo.size > 300 * 1024 * 1024) {
+      aviso(t("aviso.muy_grande", { nombre: archivo.name }));
+      continue;
+    }
     const provisional = { id: null, nombre: archivo.name, subiendo: true, paginas: 0,
                           tamano: archivo.size, local: false };
     estado.entradas.push(provisional);
@@ -198,7 +283,7 @@ async function subirArchivos(archivos) {
         body: archivo,
       });
       const datos = await respuesta.json();
-      if (!respuesta.ok) throw new Error(datos.error || "No se pudo subir el archivo.");
+      if (!respuesta.ok) throw new Error(datos.error || t("aviso.subir_fallo"));
       Object.assign(provisional, datos, { subiendo: false });
     } catch (e) {
       estado.entradas = estado.entradas.filter((x) => x !== provisional);
@@ -207,30 +292,6 @@ async function subirArchivos(archivos) {
     pintarLista();
   }
 }
-
-const zona = $("zona");
-const selector = $("archivos");
-const elegir = () => { if (MODO === "escritorio") elegirNativo(); else selector.click(); };
-
-zona.addEventListener("click", elegir);
-zona.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); }
-});
-selector.addEventListener("change", () => { subirArchivos(selector.files); selector.value = ""; });
-
-for (const evento of ["dragenter", "dragover"]) {
-  zona.addEventListener(evento, (e) => {
-    e.preventDefault();
-    if (MODO === "navegador") zona.classList.add("arrastrando");
-  });
-}
-for (const evento of ["dragleave", "drop"]) {
-  zona.addEventListener(evento, (e) => { e.preventDefault(); zona.classList.remove("arrastrando"); });
-}
-zona.addEventListener("drop", (e) => {
-  if (MODO === "escritorio") { aviso("En la ventana usa «Elegir PDF» para guardar junto al original."); return; }
-  if (e.dataTransfer) subirArchivos(e.dataTransfer.files);
-});
 
 // --- opciones ---------------------------------------------------------------
 function opcionesActuales() {
@@ -257,9 +318,10 @@ function log(texto) {
   consola.scrollTop = consola.scrollHeight;
 }
 
-function fase(texto, clase) {
+function fase(clave, clase) {
   const el = $("fase");
-  el.textContent = texto;
+  el.dataset.clave = clave;
+  el.textContent = t(clave);
   el.className = "fase" + (clase ? " " + clase : "");
 }
 
@@ -287,14 +349,14 @@ function filaTabla(fila, indice, resumen) {
   tdAccion.className = "acciones-fila";
   const descargar = document.createElement("a");
   descargar.href = enlace.href;
-  descargar.textContent = "Descargar";
+  descargar.textContent = t("accion.descargar");
   descargar.setAttribute("download", fila.archivo);
   tdAccion.append(descargar);
   if (fila.carpeta) {
     const ver = document.createElement("button");
     ver.type = "button";
     ver.className = "enlace-boton";
-    ver.textContent = "Carpeta";
+    ver.textContent = t("accion.carpeta");
     ver.title = fila.carpeta;
     ver.addEventListener("click", () => abrirCarpeta(fila.carpeta));
     tdAccion.append(ver);
@@ -319,11 +381,13 @@ function mostrarResultados(resumen) {
 
   const datos = $("resumen-datos");
   datos.textContent = "";
-  chip(`${resumen.generados} PDF`, "destacado");
-  chip(`${formatear(resumen.peso_total || 0)} en total`);
-  chip(`${resumen.paginas} páginas`);
+  chip(tn("resumen.pdf", resumen.generados), "destacado");
+  chip(t("resumen.total", { tamano: formatear(resumen.peso_total || 0) }));
+  chip(tn("resumen.paginas", resumen.paginas));
   if (resumen.segundos) chip(`${resumen.segundos.toFixed(1)} s`);
-  if (resumen.local && resumen.carpeta) chip(`Guardado en ${carpetaCorta(resumen.carpeta)}`);
+  if (resumen.local && resumen.carpeta) {
+    chip(t("resumen.guardado", { carpeta: carpetaCorta(resumen.carpeta) }));
+  }
   datos.hidden = false;
 
   const zip = $("descargar-zip");
@@ -342,7 +406,7 @@ function mostrarResultados(resumen) {
     $("avisos").hidden = true;
   }
   if (resumen.local && resumen.carpeta) {
-    $("subtitulo").textContent = `Guardado en ${carpetaCorta(resumen.carpeta)}`;
+    $("subtitulo").textContent = t("resumen.guardado", { carpeta: carpetaCorta(resumen.carpeta) });
   }
 }
 
@@ -359,26 +423,70 @@ async function abrirCarpeta(carpeta) {
   }
 }
 
-$("abrir-carpeta").addEventListener("click", () => abrirCarpeta($("abrir-carpeta").dataset.carpeta));
+// --- eventos ----------------------------------------------------------------
+function conectar() {
+  const zona = $("zona");
+  const selector = $("archivos");
+  const elegir = () => { if (MODO === "escritorio") elegirNativo(); else selector.click(); };
 
-$("misma_carpeta").addEventListener("change", pintarDestino);
+  zona.addEventListener("click", elegir);
+  zona.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); }
+  });
+  selector.addEventListener("change", () => { subirArchivos(selector.files); selector.value = ""; });
 
-$("procesar").addEventListener("click", async () => {
+  for (const evento of ["dragenter", "dragover"]) {
+    zona.addEventListener(evento, (e) => {
+      e.preventDefault();
+      if (MODO === "navegador") zona.classList.add("arrastrando");
+    });
+  }
+  for (const evento of ["dragleave", "drop"]) {
+    zona.addEventListener(evento, (e) => { e.preventDefault(); zona.classList.remove("arrastrando"); });
+  }
+  zona.addEventListener("drop", (e) => {
+    if (MODO === "escritorio") { aviso(t("aviso.arrastra_escritorio")); return; }
+    if (e.dataTransfer) subirArchivos(e.dataTransfer.files);
+  });
+
+  $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
+  $("tema").addEventListener("click", () => {
+    const actual = document.documentElement.dataset.tema === "oscuro";
+    estado.tema = actual ? "claro" : "oscuro";
+    localStorage.setItem("tema", estado.tema);
+    aplicarTema();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
+  $("misma_carpeta").addEventListener("change", pintarDestino);
+  $("abrir-carpeta").addEventListener("click", () => abrirCarpeta($("abrir-carpeta").dataset.carpeta));
+  $("procesar").addEventListener("click", procesar);
+}
+
+// --- ejecución del trabajo --------------------------------------------------
+async function procesar() {
   if (estado.procesando) return;
   const listos = estado.entradas.filter((e) => !e.subiendo);
   if (!listos.length) return;
   estado.procesando = true;
   pintarLista();
   $("resultados").hidden = false;
-  $("cuerpo-tabla").innerHTML = '<tr class="fila-vacia"><td colspan="5">Procesando…</td></tr>';
+  const cuerpo = $("cuerpo-tabla");
+  cuerpo.textContent = "";
+  const fila = document.createElement("tr");
+  fila.className = "fila-vacia";
+  const celda = document.createElement("td");
+  celda.colSpan = 5;
+  celda.textContent = t("tabla.procesando");
+  fila.append(celda);
+  cuerpo.append(fila);
   $("resumen-datos").hidden = true;
   $("avisos").hidden = true;
   $("barra").hidden = false;
   $("relleno").style.width = "0%";
   $("consola").textContent = "";
   delete $("consola").dataset.vacio;
-  fase("procesando…", "activa");
-  $("estado").textContent = "Procesando…";
+  fase("fase.procesando", "activa");
+  $("estado").textContent = t("estado.procesando");
   if (estado.fuente) { estado.fuente.close(); estado.fuente = null; }
 
   const ids = listos.filter((e) => !e.local && e.id).map((e) => e.id);
@@ -399,10 +507,10 @@ $("procesar").addEventListener("click", async () => {
   } catch (e) {
     aviso(e.message);
     estado.procesando = false;
-    fase("error", "error");
+    fase("fase.error", "error");
     pintarLista();
   }
-});
+}
 
 function escuchar(id, paginas) {
   const fuente = new EventSource(`/api/progreso/${id}?t=${encodeURIComponent(estado.token)}`);
@@ -413,7 +521,9 @@ function escuchar(id, paginas) {
     if (datos.tipo === "pagina") {
       const total = datos.total || paginas || 1;
       $("relleno").style.width = Math.min(100, (datos.hechas / total) * 100).toFixed(1) + "%";
-      $("estado").textContent = `Página ${datos.hechas} de ${total} · ${datos.archivo}`;
+      $("estado").textContent = t("estado.pagina", {
+        hechas: datos.hechas, total, archivo: datos.archivo,
+      });
     } else if (datos.tipo === "archivo") {
       log(`— ${datos.nombre} (${datos.indice}/${datos.total}) —`);
     } else if (datos.tipo === "log") {
@@ -421,13 +531,13 @@ function escuchar(id, paginas) {
     } else if (datos.tipo === "fin") {
       terminar();
       $("relleno").style.width = "100%";
-      fase("completado", "lista");
-      $("estado").textContent = `Listo: ${datos.resumen.procesadas} PDF generados.`;
+      fase("fase.completado", "lista");
+      $("estado").textContent = t("estado.fin", { n: datos.resumen.procesadas });
       mostrarResultados(datos.resumen);
     } else if (datos.tipo === "error") {
       terminar();
-      fase("error", "error");
-      $("estado").textContent = "Error.";
+      fase("fase.error", "error");
+      $("estado").textContent = t("estado.error");
       aviso(datos.mensaje);
     }
   };
@@ -438,13 +548,13 @@ function escuchar(id, paginas) {
       .then((res) => {
         if (res.estado === "listo") {
           terminar();
-          fase("completado", "lista");
-          $("estado").textContent = `Listo: ${res.procesadas} PDF generados.`;
+          fase("fase.completado", "lista");
+          $("estado").textContent = t("estado.fin", { n: res.procesadas });
           mostrarResultados(res);
         } else if (res.estado === "error") {
           terminar();
-          fase("error", "error");
-          aviso(res.error || "Error.");
+          fase("fase.error", "error");
+          aviso(res.error || t("estado.error"));
         }
       })
       .catch(() => {});
@@ -458,17 +568,33 @@ function terminar() {
 }
 
 // --- inicio -----------------------------------------------------------------
-(async function iniciar() {
+function ajustarModo() {
   if (MODO === "escritorio") {
-    $("zona-texto").innerHTML = "<strong>Elegir PDF…</strong>";
-    $("zona-ayuda").textContent = "se guardan junto al PDF original · varios a la vez";
+    const titulo = $("zona-texto").querySelector("strong");
+    titulo.dataset.i18n = "zona.elegir";
+    $("zona-ayuda").dataset.i18n = "zona.ayuda_escritorio";
     $("opcion-misma").hidden = false;
-    $("chip-modo").textContent = "Ventana · local";
-    $("pie-modo").textContent = "Ventana propia · sin conexión";
-    document.title = "Split Certificates PDF";
+    $("chip-modo").dataset.i18n = "chip.ventana";
+    $("pie-modo").dataset.i18n = "pie.ventana";
   } else {
-    $("chip-modo").textContent = "Navegador · local";
+    $("chip-modo").dataset.i18n = "chip.navegador";
+    $("pie-modo").dataset.i18n = "pie.navegador";
   }
+}
+
+(async function iniciar() {
+  idioma = idiomaPreferido();
+  try {
+    catalogo = await cargarCatalogo(idioma);
+  } catch (_) {
+    catalogo = {};
+  }
+  ajustarModo();
+  aplicarIdioma();
+  aplicarTema();
+  conectar();
+  fase("fase.espera");
+  $("consola").textContent = t("consola.vacio");
   try {
     const info = await api("/api/version");
     $("version").textContent = info.version;

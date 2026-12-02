@@ -49,7 +49,7 @@ separar-certificados = "separador.cli:cli"  # alias de compatibilidad con script
 include = ["separador*"]
 
 [tool.setuptools.package-data]
-"separador.web" = ["*.html", "*.css", "*.js", "*.svg"]
+"separador.web" = ["*.html", "*.css", "*.js", "*.svg", "idiomas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "separador.__version__"}

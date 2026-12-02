@@ -22,12 +22,19 @@
     </svg>
     <div>
       <h1>Split Certificates PDF</h1>
-      <p class="sub" id="subtitulo">Un PDF por participante, guardado junto al original.</p>
+      <p class="sub" id="subtitulo" data-i18n="app.subtitulo">Un PDF por participante, guardado junto al original.</p>
     </div>
   </div>
   <div class="acciones-cabecera">
-    <span class="chip-local" id="chip-modo" title="Todo se procesa en tu equipo">Local · sin internet</span>
-    <button type="button" id="tema" class="boton-icono" aria-label="Cambiar tema" title="Cambiar tema">
+    <span class="chip-local" id="chip-modo" title="Todo se procesa en tu equipo" data-i18n="cabecera.local">Local · sin internet</span>
+    <label class="idioma">
+      <span class="oculto" data-i18n="idioma.etiqueta">Idioma</span>
+      <select id="idioma" data-i18n-aria="idioma.etiqueta" aria-label="Idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <button type="button" id="tema" class="boton-icono" data-i18n-aria="tema.claro" aria-label="Cambiar tema" title="Cambiar tema">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     </button>
   </div>
@@ -37,82 +44,82 @@
   <section class="columna">
     <section class="tarjeta tarjeta-archivos" aria-labelledby="t-pdf">
       <div class="tarjeta-cabecera">
-        <h2 id="t-pdf">1. PDF de certificados</h2>
+        <h2 id="t-pdf" data-i18n="sec.pdf">1. PDF de certificados</h2>
         <span id="contador" class="contador">0</span>
       </div>
 
       <div id="zona" class="zona" tabindex="0" role="button"
-           aria-describedby="zona-ayuda" aria-label="Elegir los PDF de certificados">
+           data-i18n-aria="zona.aria" aria-describedby="zona-ayuda" aria-label="Elegir los PDF de certificados">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        <p id="zona-texto"><strong>Arrastra los PDF aquí</strong></p>
-        <p id="zona-ayuda" class="ayuda">o haz clic para elegirlos · varios a la vez</p>
+        <p id="zona-texto"><strong data-i18n="zona.titulo">Arrastra los PDF aquí</strong></p>
+        <p id="zona-ayuda" class="ayuda" data-i18n="zona.ayuda">o haz clic para elegirlos · varios a la vez</p>
         <input type="file" id="archivos" accept="application/pdf,.pdf" multiple hidden>
       </div>
 
       <ul id="lista" class="lista" aria-live="polite"></ul>
-      <p id="vacio" class="vacio">Todavía no has añadido ningún PDF.</p>
+      <p id="vacio" class="vacio" data-i18n="lista.vacia">Todavía no has añadido ningún PDF.</p>
       <p id="destino" class="destino" hidden></p>
     </section>
 
     <section class="tarjeta" aria-labelledby="t-opciones">
       <div class="tarjeta-cabecera">
-        <h2 id="t-opciones">2. Nombres</h2>
+        <h2 id="t-opciones" data-i18n="sec.nombres">2. Nombres</h2>
       </div>
       <div class="rejilla">
         <label class="campo">
-          <span>Separador</span>
+          <span data-i18n="op.separador">Separador</span>
           <select id="separador">
-            <option value="_" selected>Guion bajo</option>
-            <option value=".">Punto</option>
-            <option value="">Pegado</option>
+            <option value="_" selected data-i18n="op.guion">Guion bajo</option>
+            <option value="." data-i18n="op.punto">Punto</option>
+            <option value="" data-i18n="op.pegado">Pegado</option>
           </select>
         </label>
         <label class="campo">
-          <span>Mayúsculas</span>
+          <span data-i18n="op.mayusculas">Mayúsculas</span>
           <select id="mayusculas">
-            <option value="auto" selected>Automático</option>
-            <option value="titulo">Tipo título</option>
-            <option value="titulo_suave">Título suave</option>
-            <option value="mayus">MAYÚSCULAS</option>
-            <option value="igual">Como está</option>
+            <option value="auto" selected data-i18n="op.auto">Automático</option>
+            <option value="titulo" data-i18n="op.titulo">Tipo título</option>
+            <option value="titulo_suave" data-i18n="op.titulo_suave">Título suave</option>
+            <option value="mayus" data-i18n="op.mayus">MAYÚSCULAS</option>
+            <option value="igual" data-i18n="op.igual">Como está</option>
           </select>
         </label>
         <label class="campo">
-          <span>Prefijo</span>
-          <input id="prefijo" type="text" placeholder="Certificado - " maxlength="60">
+          <span data-i18n="op.prefijo">Prefijo</span>
+          <input id="prefijo" type="text" data-i18n-placeholder="ph.prefijo" placeholder="Certificado - " maxlength="60">
         </label>
         <label class="campo">
-          <span>Sufijo</span>
-          <input id="sufijo" type="text" placeholder=" - Taller 2026" maxlength="60">
+          <span data-i18n="op.sufijo">Sufijo</span>
+          <input id="sufijo" type="text" data-i18n-placeholder="ph.sufijo" placeholder=" - Taller 2026" maxlength="60">
         </label>
         <label class="campo campo-ancho">
-          <span>Páginas (opcional)</span>
+          <span data-i18n="op.paginas">Páginas (opcional)</span>
           <input id="paginas" type="text" placeholder="1-10,15" inputmode="numeric">
         </label>
       </div>
       <div class="interruptores">
         <label class="interruptor">
           <input id="sin_acentos" type="checkbox">
-          <span>Sin tildes ni ñ</span>
+          <span data-i18n="op.sin_acentos">Sin tildes ni ñ</span>
         </label>
         <label class="interruptor">
           <input id="verificar" type="checkbox" checked>
-          <span>Verificar PDF</span>
+          <span data-i18n="op.verificar">Verificar PDF</span>
         </label>
         <label class="interruptor" id="opcion-misma" hidden>
           <input id="misma_carpeta" type="checkbox">
-          <span>Sin subcarpeta</span>
+          <span data-i18n="op.sin_subcarpeta">Sin subcarpeta</span>
         </label>
       </div>
       <details class="avanzado">
-        <summary>Detección avanzada</summary>
+        <summary data-i18n="sec.avanzada">Detección avanzada</summary>
         <div class="rejilla">
           <label class="campo">
-            <span>Patrón (regex)</span>
+            <span data-i18n="op.patron">Patrón (regex)</span>
             <input id="patron" type="text" placeholder="otorga a:?\s*(.+)">
           </label>
           <label class="campo">
-            <span>Línea N</span>
+            <span data-i18n="op.linea">Línea N</span>
             <input id="linea" type="number" min="1" placeholder="3">
           </label>
         </div>
@@ -120,10 +127,10 @@
     </section>
 
     <div class="accion">
-      <button type="button" id="procesar" class="boton-principal" disabled>
+      <button type="button" id="procesar" class="boton-principal" disabled data-i18n="accion.separar">
         Separar certificados
       </button>
-      <p id="estado" class="estado" role="status" aria-live="polite">Añade un PDF para empezar.</p>
+      <p id="estado" class="estado" role="status" aria-live="polite" data-i18n="estado.anade">Añade un PDF para empezar.</p>
       <div class="barra" id="barra" hidden><div class="barra-relleno" id="relleno"></div></div>
     </div>
   </section>
@@ -131,17 +138,17 @@
   <section class="columna">
     <section id="progreso" class="tarjeta tarjeta-progreso" aria-labelledby="t-progreso">
       <div class="tarjeta-cabecera">
-        <h2 id="t-progreso">3. Progreso</h2>
-        <span id="fase" class="fase">en espera</span>
+        <h2 id="t-progreso" data-i18n="sec.progreso">3. Progreso</h2>
+        <span id="fase" class="fase" data-i18n="fase.espera">en espera</span>
       </div>
-      <pre id="consola" class="consola" aria-live="polite">Aquí verás el avance página por página.</pre>
+      <pre id="consola" class="consola" aria-live="polite" data-i18n="consola.vacio">Aquí verás el avance página por página.</pre>
     </section>
 
     <section id="resultados" class="tarjeta tarjeta-resultados" aria-labelledby="t-resultados">
       <div class="tarjeta-cabecera">
-        <h2 id="t-resultados">4. Resultados</h2>
+        <h2 id="t-resultados" data-i18n="sec.resultados">4. Resultados</h2>
         <div class="acciones">
-          <button type="button" id="abrir-carpeta" class="boton-secundario" hidden>Abrir carpeta</button>
+          <button type="button" id="abrir-carpeta" class="boton-secundario" hidden data-i18n="accion.abrir_carpeta">Abrir carpeta</button>
           <a id="descargar-zip" class="boton-secundario" href="#" download hidden>ZIP</a>
           <a id="descargar-csv" class="boton-secundario" href="#" download hidden>CSV</a>
         </div>
@@ -150,10 +157,10 @@
       <div class="tabla-envoltura">
         <table class="tabla">
           <thead>
-            <tr><th scope="col">Archivo</th><th scope="col">Nombre detectado</th><th scope="col">Método</th><th scope="col">Peso</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+            <tr><th scope="col" data-i18n="tabla.archivo">Archivo</th><th scope="col" data-i18n="tabla.nombre">Nombre detectado</th><th scope="col" data-i18n="tabla.metodo">Método</th><th scope="col" data-i18n="tabla.peso">Peso</th><th scope="col"><span class="oculto" data-i18n="accion.acciones">Acciones</span></th></tr>
           </thead>
           <tbody id="cuerpo-tabla">
-            <tr class="fila-vacia"><td colspan="5">Los archivos generados aparecerán aquí.</td></tr>
+            <tr class="fila-vacia"><td colspan="5" data-i18n="tabla.vacia">Los archivos generados aparecerán aquí.</td></tr>
           </tbody>
         </table>
       </div>
@@ -166,7 +173,7 @@
 
 <footer class="pie">
   <span>Split Certificates PDF <span id="version">…</span></span>
-  <span id="pie-modo">Funciona sin instalar nada · Windows, macOS y Linux</span>
+  <span id="pie-modo" data-i18n="pie.navegador">Funciona sin instalar nada · Windows, macOS y Linux</span>
 </footer>
 
 <script src="app.js"></script>

@@ -35,10 +35,11 @@ TIPOS = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".ico": "image/x-icon",
 }
-RECURSOS = ("index.html", "app.css", "app.js", "favicon.svg")
+IDIOMAS = ("es", "en")
 
 
 def carpeta_de_trabajo() -> Path:
@@ -445,6 +446,11 @@ class _Manejador(BaseHTTPRequestHandler):
             return self._bytes(TIPOS[".html"], _leer_recurso("index.html"))
         if ruta in ("/app.css", "/app.js", "/favicon.svg"):
             return self._bytes(TIPOS[Path(ruta).suffix], _leer_recurso(ruta.lstrip("/")))
+        if ruta.startswith("/idiomas/") and ruta.endswith(".json"):
+            codigo = ruta[len("/idiomas/"):-len(".json")]
+            if codigo not in IDIOMAS:
+                return self._error(404, "No encontrado.")
+            return self._bytes(TIPOS[".json"], _leer_recurso("idiomas/%s.json" % codigo))
         if ruta == "/api/version":
             return self._json(200, {"version": __version__})
         if not self._token_ok(consulta):
