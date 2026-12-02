@@ -44,6 +44,7 @@ class Opciones:
     patron: Optional[str] = None
     linea: Optional[int] = None
     nombres: Optional[Path] = None
+    nombres_pagina: Optional[dict] = None   # {página: nombre} revisado en la interfaz
     paginas: Optional[str] = None
     lista_envio: Optional[Path] = None
     vista_previa: bool = False
@@ -223,7 +224,9 @@ def separar_pdf(pdf: Path, opciones: Optional[Opciones] = None,
         procesadas += 1
         nombre, metodo, texto = None, "", ""
 
-        if por_pagina:
+        if opciones.nombres_pagina and numero in opciones.nombres_pagina:
+            nombre, metodo = opciones.nombres_pagina[numero], "revisado"
+        elif por_pagina:
             if numero in por_pagina:
                 nombre, metodo = por_pagina[numero], "lista (por página)"
         elif lista is not None:

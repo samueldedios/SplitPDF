@@ -310,8 +310,11 @@ class ServidorWeb:
     # --- trabajos --------------------------------------------------------
     def crear_trabajo(self, ids: List[str], opciones: Opciones,
                       rutas: Optional[List[str]] = None,
-                      misma_carpeta: bool = False) -> Trabajo:
+                      misma_carpeta: bool = False,
+                      nombres_pagina: Optional[dict] = None) -> Trabajo:
         opciones.validar()
+        if nombres_pagina:
+            opciones.nombres_pagina = nombres_pagina
         with self.bloqueo:
             if rutas:
                 entradas = [self.rutas_permitidas[r] for r in rutas
@@ -332,6 +335,32 @@ class ServidorWeb:
         threading.Thread(target=self._ejecutar, args=(trabajo,), daemon=True,
                          name="trabajo-" + trabajo.id).start()
         return trabajo
+
+    def vista_previa(self, ids: List[str], opciones: Opciones,
+                     rutas: Optional[List[str]] = None) -> List[dict]:
+        """Nombres detectados para cada página, sin escribir ningún archivo."""
+        with self.bloqueo:
+            if rutas:
+                entradas = [self.rutas_permitidas[r] for r in rutas
+                            if r in self.rutas_permitidas]
+            else:
+                entradas = [self.entradas[i] for i in ids if i in self.entradas]
+        if not entradas:
+            raise ValueError("No hay PDF que revisar.")
+        paginas = []
+        for entrada in entradas:
+            copia = Opciones(
+                salida=None, prefijo=opciones.prefijo, sufijo=opciones.sufijo,
+                separador=opciones.separador, sin_acentos=opciones.sin_acentos,
+                mayusculas=opciones.mayusculas, patron=opciones.patron,
+                linea=opciones.linea, paginas=opciones.paginas,
+                vista_previa=True, verificar=False)
+            resultado = separar_pdf(entrada.ruta, copia, [], progreso=None)
+            for numero, nombre, archivo, metodo in resultado.registro:
+                paginas.append({"archivo": entrada.nombre, "id": entrada.id,
+                                "pagina": numero, "nombre": nombre,
+                                "propuesta": archivo, "metodo": metodo})
+        return paginas
 
     def _ejecutar(self, trabajo: Trabajo) -> None:
         trabajo.estado = "procesando"
@@ -355,6 +384,7 @@ class ServidorWeb:
                     sin_acentos=trabajo.opciones.sin_acentos,
                     mayusculas=trabajo.opciones.mayusculas, patron=trabajo.opciones.patron,
                     linea=trabajo.opciones.linea, paginas=trabajo.opciones.paginas,
+                    nombres_pagina=trabajo.opciones.nombres_pagina,
                     verificar=trabajo.opciones.verificar)
                 resultado = separar_pdf(
                     entrada.ruta, opciones, trabajo.avisos,
@@ -394,6 +424,21 @@ class ServidorWeb:
     def avanzar(self, trabajo: Trabajo, indice: int) -> List[dict]:
         with trabajo.condicion:
             return trabajo.eventos[indice:]
+
+
+def _opciones_de(datos: dict) -> Opciones:
+    """Construye `Opciones` a partir del JSON que envía la interfaz."""
+    return Opciones(
+        prefijo=str(datos.get("prefijo") or "")[:80],
+        sufijo=str(datos.get("sufijo") or "")[:80],
+        separador=str(datos.get("separador", "_")),
+        sin_acentos=bool(datos.get("sin_acentos")),
+        mayusculas=str(datos.get("mayusculas", "auto")),
+        patron=(str(datos["patron"]) if datos.get("patron") else None),
+        linea=(int(datos["linea"]) if datos.get("linea") else None),
+        paginas=(str(datos["paginas"]) if datos.get("paginas") else None),
+        verificar=bool(datos.get("verificar", True)),
+    )
 
 
 class _Manejador(BaseHTTPRequestHandler):
@@ -666,25 +711,54 @@ class _Manejador(BaseHTTPRequestHandler):
             datos = peticion.get("opciones") or {}
             if not isinstance(datos, dict):
                 return self._error(400, "Petición no válida.", "peticion")
+            nombres = peticion.get("nombres")
+            mapa = None
+            if nombres is not None:
+                mapa = {}
+                if not isinstance(nombres, list):
+                    return self._error(400, "Lista de nombres no válida.", "lista")
+                for item in nombres:
+                    if not isinstance(item, dict):
+                        return self._error(400, "Lista de nombres no válida.", "lista")
+                    try:
+                        pagina = int(item.get("pagina"))
+                    except (TypeError, ValueError):
+                        return self._error(400, "Lista de nombres no válida.", "lista")
+                    valor = item.get("nombre")
+                    if not isinstance(valor, str):
+                        return self._error(400, "Lista de nombres no válida.", "lista")
+                    mapa[pagina] = valor.strip()[:120]
             try:
-                opciones = Opciones(
-                    prefijo=str(datos.get("prefijo") or "")[:80],
-                    sufijo=str(datos.get("sufijo") or "")[:80],
-                    separador=str(datos.get("separador", "_")),
-                    sin_acentos=bool(datos.get("sin_acentos")),
-                    mayusculas=str(datos.get("mayusculas", "auto")),
-                    patron=(str(datos["patron"]) if datos.get("patron") else None),
-                    linea=(int(datos["linea"]) if datos.get("linea") else None),
-                    paginas=(str(datos["paginas"]) if datos.get("paginas") else None),
-                    verificar=bool(datos.get("verificar", True)),
-                )
+                opciones = _opciones_de(datos)
                 trabajo = self.app.crear_trabajo(
                     ids, opciones, rutas=rutas,
-                    misma_carpeta=bool(peticion.get("misma_carpeta")))
+                    misma_carpeta=bool(peticion.get("misma_carpeta")),
+                    nombres_pagina=mapa)
             except ValueError as e:
                 return self._error(400, str(e))
             return self._json(200, {"id": trabajo.id, "paginas": trabajo.total_paginas,
                                     "local": trabajo.local})
+        if partes.path == "/api/vista-previa":
+            peticion = self._peticion(1024 * 1024)
+            if peticion is None:
+                return self._error(400, "Petición no válida.", "peticion")
+            ids = peticion.get("ids") or []
+            rutas = peticion.get("rutas") or []
+            if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+                return self._error(400, "Lista de archivos no válida.", "lista")
+            if not isinstance(rutas, list) or not all(isinstance(r, str) for r in rutas):
+                return self._error(400, "Lista de rutas no válida.", "lista")
+            datos = peticion.get("opciones") or {}
+            if not isinstance(datos, dict):
+                return self._error(400, "Petición no válida.", "peticion")
+            try:
+                opciones = _opciones_de(datos)
+                paginas = self.app.vista_previa(ids, opciones, rutas)
+            except PDFError as e:
+                return self._error(400, str(e), codigo_de(e))
+            except ValueError as e:
+                return self._error(400, str(e), "opciones")
+            return self._json(200, {"paginas": paginas})
         return self._error(404, "No encontrado.", "no_encontrado")
 
     # --- DELETE ----------------------------------------------------------

@@ -125,5 +125,16 @@
   "exito.tiempo": "{segundos} s",
   "exito.descargar_zip": "Baixar ZIP",
   "destino.descargas": "Será salvo em {carpeta}",
-  "destino.cambiar": "Alterar"
+  "destino.cambiar": "Alterar",
+  "op.revisar": "Revisar nomes",
+  "revision.titulo": "Revisar nomes",
+  "revision.ayuda": "Corrija os nomes que quiser antes de criar os arquivos.",
+  "revision.pagina": "Página",
+  "revision.nombre": "Nome",
+  "revision.metodo": "Método",
+  "revision.sin_nombre": "Sem nome",
+  "revision.crear": "Criar arquivos",
+  "revision.cancelar": "Cancelar",
+  "revision.vacio": "Não há páginas para revisar.",
+  "revision.solo_uno": "A revisão está disponível com um PDF por vez."
 }

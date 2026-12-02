@@ -7,6 +7,22 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "3.12",
+        "fecha": "2026-12-02",
+        "es": [
+            "Nuevo panel «Revisar nombres»: corrige los nombres antes de crear los archivos.",
+            "La revisión está activada por defecto y se puede desactivar en la tarjeta de nombres.",
+        ],
+        "en": [
+            "New “Review names” panel: fix the names before creating the files.",
+            "Review is on by default and can be turned off in the names card.",
+        ],
+        "pt": [
+            "Novo painel «Revisar nomes»: corrija os nomes antes de criar os arquivos.",
+            "A revisão vem ativada por padrão e pode ser desligada no cartão de nomes.",
+        ],
+    },
+    {
         "version": "3.11",
         "fecha": "2026-12-02",
         "es": [

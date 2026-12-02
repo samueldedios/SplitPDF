@@ -371,6 +371,9 @@ async function cambiarCarpetaSalida() {
 function actualizarBoton() {
   const listos = estado.entradas.filter((e) => !e.subiendo).length;
   $("procesar").disabled = estado.procesando || listos === 0;
+  const varios = estado.entradas.length > 1;
+  $("revisar").disabled = varios;
+  $("opcion-revisar").title = varios ? t("revision.solo_uno") : "";
   if (!estado.procesando) {
     $("estado").textContent = listos === 0 ? t("estado.anade") : tn("estado.listo", listos);
   }
@@ -657,11 +660,16 @@ function conectar() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
   $("misma_carpeta").addEventListener("change", pintarDestino);
   $("abrir-carpeta").addEventListener("click", () => abrirCarpeta($("abrir-carpeta").dataset.carpeta));
-  $("procesar").addEventListener("click", procesar);
+  $("procesar").addEventListener("click", alPulsarProcesar);
+  $("revisar").addEventListener("change", () => {
+    preferenciasGuardar({ revisar: $("revisar").checked ? "1" : "0" }).catch(() => {});
+  });
+  $("rev-cancelar").addEventListener("click", () => $("revision").close());
+  $("rev-crear").addEventListener("click", crearRevisados);
 }
 
 // --- ejecución del trabajo --------------------------------------------------
-async function procesar() {
+async function procesar(nombres) {
   if (estado.procesando) return;
   const listos = estado.entradas.filter((e) => !e.subiendo);
   if (!listos.length) return;
@@ -698,6 +706,7 @@ async function procesar() {
         rutas,
         misma_carpeta: $("misma_carpeta").checked,
         opciones: opcionesActuales(),
+        nombres: nombres || null,
       }),
     });
     estado.trabajo = datos.id;
@@ -708,6 +717,68 @@ async function procesar() {
     fase("fase.error", "error");
     pintarLista();
   }
+}
+
+async function alPulsarProcesar() {
+  if (estado.procesando) return;
+  const listos = estado.entradas.filter((e) => !e.subiendo);
+  if (!listos.length) return;
+  if ($("revisar").checked && listos.length === 1) return revisarNombres();
+  return procesar();
+}
+
+async function revisarNombres() {
+  const listos = estado.entradas.filter((e) => !e.subiendo);
+  const ids = listos.filter((e) => !e.local && e.id).map((e) => e.id);
+  const rutas = listos.filter((e) => e.local).map((e) => e.ruta);
+  try {
+    const datos = await api("/api/vista-previa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, rutas, opciones: opcionesActuales() }),
+    });
+    pintarRevision(datos.paginas || []);
+    $("revision").showModal();
+  } catch (e) {
+    mostrarError(e.codigo, e.message);
+  }
+}
+
+function pintarRevision(paginas) {
+  const cuerpo = $("rev-cuerpo");
+  cuerpo.textContent = "";
+  for (const pagina of paginas) {
+    const fila = document.createElement("tr");
+    const numero = document.createElement("td");
+    numero.textContent = String(pagina.pagina);
+    numero.className = "rev-num";
+    const celda = document.createElement("td");
+    const campo = document.createElement("input");
+    campo.type = "text";
+    campo.className = "rev-nombre";
+    campo.value = pagina.nombre || "";
+    campo.maxLength = 80;
+    campo.dataset.pagina = String(pagina.pagina);
+    campo.placeholder = t("revision.sin_nombre");
+    campo.setAttribute("aria-label", t("revision.nombre"));
+    celda.append(campo);
+    const metodo = document.createElement("td");
+    metodo.className = "rev-metodo";
+    metodo.textContent = pagina.metodo || "";
+    fila.append(numero, celda, metodo);
+    cuerpo.append(fila);
+  }
+  $("rev-vacio").hidden = paginas.length > 0;
+  $("rev-crear").disabled = paginas.length === 0;
+}
+
+async function crearRevisados() {
+  const nombres = [...$("rev-cuerpo").querySelectorAll("input.rev-nombre")].map((campo) => ({
+    pagina: Number(campo.dataset.pagina),
+    nombre: campo.value.trim(),
+  }));
+  $("revision").close();
+  await procesar(nombres);
 }
 
 function escuchar(id, paginas) {
@@ -808,6 +879,7 @@ function ajustarModo() {
       localStorage.setItem("tema", prefs.tema);
       aplicarTema();
     }
+    if (prefs.revisar === "0") $("revisar").checked = false;
   } catch (_) { /* sin preferencias guardadas */ }
   pintarLista();
   await mostrarBienvenida();

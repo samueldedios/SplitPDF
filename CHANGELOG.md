@@ -3,6 +3,22 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.12] - 2026-12-02
+
+### Añadido
+
+- **Panel «Revisar nombres»**: antes de crear los archivos se muestran las
+  páginas con el nombre detectado y su método; se puede corregir cualquiera y
+  los archivos se generan con los nombres revisados. Activado por defecto
+  (casilla en la tarjeta «Nombres»); con más de un PDF se procesa directamente.
+- `POST /api/vista-previa`: nombres detectados sin escribir archivos.
+- `Opciones(nombres_pagina={página: nombre})` en la API de biblioteca y
+  `nombres` en `/api/procesar`.
+
+### Pruebas
+
+- Vista previa (6 páginas) y procesado con nombres revisados, en web y en la API.
+
 ## [3.11] - 2026-12-02
 
 ### Cambiado

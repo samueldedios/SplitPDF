@@ -103,5 +103,15 @@ class ApiTest(unittest.TestCase):
                          ["Ana_María_Pérez_León.pdf", "Juan_Pérez_Rodríguez.pdf"])
 
 
+    def test_nombres_revisados_por_pagina(self):
+        opciones = Opciones(salida=self.salida, nombres_pagina={1: "Ana Revisada",
+                                                                3: "Tercera Persona"})
+        resultado = separar_pdf(PDFS / "basico.pdf", opciones, progreso=None)
+        archivos = [fila[2] for fila in resultado.registro]
+        self.assertTrue(archivos[0].startswith("Ana_Revisada"), archivos)
+        self.assertTrue(archivos[2].startswith("Tercera_Persona"), archivos)
+        self.assertEqual(len(archivos), 6)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

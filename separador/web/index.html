@@ -106,6 +106,10 @@
           <input id="verificar" type="checkbox" checked>
           <span data-i18n="op.verificar">Verificar PDF</span>
         </label>
+        <label class="interruptor" id="opcion-revisar">
+          <input id="revisar" type="checkbox" checked>
+          <span data-i18n="op.revisar">Revisar nombres</span>
+        </label>
         <label class="interruptor" id="opcion-misma" hidden>
           <input id="misma_carpeta" type="checkbox">
           <span data-i18n="op.sin_subcarpeta">Sin subcarpeta</span>
@@ -178,6 +182,28 @@
   <div class="dialogo-acciones">
     <button type="button" id="dlg-extra" class="boton-secundario" hidden></button>
     <button type="button" id="dlg-ok" class="boton-principal" data-i18n="dlg.cerrar">Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="revision" class="dialogo dialogo-revision" aria-labelledby="rev-titulo">
+  <h2 id="rev-titulo" class="dialogo-titulo" data-i18n="revision.titulo">Revisar nombres</h2>
+  <p class="dialogo-parrafo" data-i18n="revision.ayuda">Corrige los nombres que quieras antes de crear los archivos.</p>
+  <div class="tabla-envoltura revision-tabla">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="revision.pagina">Página</th>
+          <th scope="col" data-i18n="revision.nombre">Nombre</th>
+          <th scope="col" data-i18n="revision.metodo">Método</th>
+        </tr>
+      </thead>
+      <tbody id="rev-cuerpo"></tbody>
+    </table>
+  </div>
+  <p id="rev-vacio" class="vacio" data-i18n="revision.vacio" hidden>No hay páginas que revisar.</p>
+  <div class="dialogo-acciones">
+    <button type="button" id="rev-cancelar" class="boton-secundario" data-i18n="revision.cancelar">Cancelar</button>
+    <button type="button" id="rev-crear" class="boton-principal" data-i18n="revision.crear">Crear archivos</button>
   </div>
 </dialog>
 

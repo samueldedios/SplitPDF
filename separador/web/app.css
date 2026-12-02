@@ -399,3 +399,18 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--acento); ou
 @media (prefers-contrast: more) {
   .tarjeta, .elemento, input, select { border-width: 2px; }
 }
+
+/* --- revisiÃ³n de nombres -------------------------------------------------- */
+.dialogo-revision { width: min(760px, 94vw); }
+.revision-tabla { max-height: 46vh; overflow: auto; margin-top: 10px; }
+.revision-tabla .tabla th { position: sticky; top: 0; z-index: 1; }
+.rev-num { width: 64px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.rev-metodo { width: 32%; color: var(--texto-suave); font-size: .74rem; }
+input.rev-nombre {
+  width: 100%; min-height: 32px; font: inherit; font-size: .84rem;
+  border: 1px solid var(--borde); border-radius: 9px; padding: .25rem .5rem;
+  background: var(--superficie-2); color: var(--texto);
+}
+input.rev-nombre:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 1px; border-color: var(--acento);
+}

@@ -197,6 +197,29 @@ class WebTest(unittest.TestCase):
 
             preferencias.guardar({})
 
+    def test_vista_previa_y_nombres_revisados(self):
+        entrada = self.subir("basico.pdf")
+        cuerpo = json.dumps({"ids": [entrada["id"]], "rutas": [],
+                             "opciones": {"separador": "_", "mayusculas": "auto"}}).encode()
+        estado, _, datos = self.pedir("/api/vista-previa", "POST", cuerpo,
+                                      {"Content-Type": "application/json"})
+        self.assertEqual(estado, 200, datos)
+        paginas = json.loads(datos)["paginas"]
+        self.assertEqual(len(paginas), 6)
+        self.assertTrue(all(p["propuesta"].endswith(".pdf") for p in paginas))
+        self.assertIn("Cruz", paginas[0]["propuesta"])
+
+        cuerpo = json.dumps({"ids": [entrada["id"]], "rutas": [], "misma_carpeta": False,
+                             "opciones": {"separador": "_", "mayusculas": "auto"},
+                             "nombres": [{"pagina": 1, "nombre": "Ana Revisada"}]}).encode()
+        estado, _, datos = self.pedir("/api/procesar", "POST", cuerpo,
+                                      {"Content-Type": "application/json"})
+        self.assertEqual(estado, 200, datos)
+        resumen = self.esperar(json.loads(datos)["id"])
+        self.assertEqual(resumen["estado"], "listo", resumen)
+        archivos = [a["archivo"] for a in resumen["archivos"]]
+        self.assertTrue(any(a.startswith("Ana_Revisada") for a in archivos), archivos)
+
     def test_elegir_no_desincroniza_la_conexion(self):
         """Regresión: /api/elegir debe consumir el cuerpo y no romper el keep-alive."""
         from separador import dialogos

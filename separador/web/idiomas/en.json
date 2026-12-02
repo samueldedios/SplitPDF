@@ -125,5 +125,16 @@
   "exito.tiempo": "{segundos} s",
   "exito.descargar_zip": "Download ZIP",
   "destino.descargas": "Will be saved to {carpeta}",
-  "destino.cambiar": "Change"
+  "destino.cambiar": "Change",
+  "op.revisar": "Review names",
+  "revision.titulo": "Review names",
+  "revision.ayuda": "Fix any name before creating the files.",
+  "revision.pagina": "Page",
+  "revision.nombre": "Name",
+  "revision.metodo": "Method",
+  "revision.sin_nombre": "No name",
+  "revision.crear": "Create files",
+  "revision.cancelar": "Cancel",
+  "revision.vacio": "There is nothing to review.",
+  "revision.solo_uno": "Review is available with one PDF at a time."
 }

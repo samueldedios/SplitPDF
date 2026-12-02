@@ -57,9 +57,17 @@ funciona igual.
    - Ajusta separador, mayúsculas, prefijo, sufijo, páginas, sin tildes y
      verificación. En **Detección avanzada** puedes indicar una expresión
      regular o el número de línea del nombre.
-3. Pulsa **Separar certificados**. En la misma pantalla ves el progreso página
-   por página, la tabla de resultados con **Descargar** por archivo, el botón
-   **Abrir carpeta** y **CSV** con el registro.
+3. Con **Revisar nombres** marcado (por defecto, solo con un PDF), al pulsar
+   **Separar certificados** se abre el panel de revisión: una fila por página con
+   el nombre detectado y el método. Corrige lo que quieras y pulsa **Crear
+   archivos**; si algo está bien, no toques nada. Desmarca la casilla para
+   procesar directamente (con varios PDF se procesa siempre directo).
+
+   ![Panel de revisión](capturas/revision-nombres.png)
+
+4. Durante el proceso ves el progreso página por página, la tabla de resultados
+   con **Descargar** por archivo, el botón **Abrir carpeta** y **CSV** con el
+   registro.
 
 Al cerrar la ventana se cierra también el programa (el servidor se detiene).
 
