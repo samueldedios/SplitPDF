@@ -6,19 +6,20 @@ la raíz del repositorio.
 
 - Aquí se conserva **solo el código fuente** (sin `.exe` ni cachés), para que el
   repositorio siga siendo ligero y revisable.
-- Los **paquetes completos originales** (con su ejecutable) están adjuntos a la
-  versión **[Archivo histórico](https://github.com/samueldedios/SplitPDF/releases/tag/historico)**,
-  con el SHA-256 de cada archivo en `SHA256SUMS.txt`.
+- Cada versión tiene además **su propia release** con el paquete completo
+  original (y su ejecutable), en
+  [Releases → `v2.0` … `v3.1`](https://github.com/samueldedios/SplitPDF/releases):
+  son paquetes congelados, con el SHA-256 en las notas de cada versión.
 
 ## Índice
 
 | Versión | Fecha | Qué aportó | Código aquí | Paquete original | SHA-256 del ZIP |
 |---|---|---|---|---|---|
-| **2.0** | 2026-11-26 | Primer `.exe` portable, verificación de cada PDF, opciones `--paginas`, `--lista-envio`, `--sobrescribir`, `--separador`, `--sin-acentos`; nombres sin espacios ni guiones y detección muy mejorada | 3 archivos (monolítico) | 10,79 MB | `f2370429d577b3eb5b7cbe83f103b9595d4442096dd0d91441890925e92bd3de` |
-| **2.1** | 2026-12-01 | macOS y Linux, lanzadores `.command`/`.sh`, `build.py`, CI en tres sistemas, `pyproject.toml`; límites por sistema y deduplicación NFC | 11 archivos | 10,82 MB | `10cfe5452d4e163d5652c79b8612e2469502f8f7ab2e595e28a9dcdabdac77a1` |
-| **2.2** | 2026-12-01 | Paquete `separador/` por responsabilidades, API de biblioteca (`separar_pdf`), `PDFCifrado`, README/CHANGELOG, pruebas `unittest` y ruff | 35 archivos | 10,87 MB | `f986471cb4a0fad76c67c73bac9e849e0a613675d4cdacef6476c9f1deb9841a` |
-| **3.0** | 2026-12-01 | Interfaz web local (HTTP + SSE) sin frameworks; se elimina tkinter y el `.exe` baja a ~8,4 MB; `--web`, `--puerto`, `--sin-navegador` | 42 archivos | 8,36 MB | `15035279c940661ad7dc7bb89fb670af3d1d6ace2f6ca88417923266cd56575c` |
-| **3.1** | 2026-12-01 | Ventana de aplicación propia (motor web del sistema), diálogos nativos, guardado junto al PDF original y diseño de una sola pantalla | 44 archivos | 11,26 MB | `e0e06975f2a346f9bed5986fd687d34fd45d4ec5433c5c5cc2b3415bc9ac9513` |
+| [**2.0**](https://github.com/samueldedios/SplitPDF/releases/tag/v2.0) | 2026-11-26 | Primer `.exe` portable, verificación de cada PDF, opciones `--paginas`, `--lista-envio`, `--sobrescribir`, `--separador`, `--sin-acentos`; nombres sin espacios ni guiones y detección muy mejorada | 3 archivos (monolítico) | 10,79 MB | `f2370429d577b3eb5b7cbe83f103b9595d4442096dd0d91441890925e92bd3de` |
+| [**2.1**](https://github.com/samueldedios/SplitPDF/releases/tag/v2.1) | 2026-12-01 | macOS y Linux, lanzadores `.command`/`.sh`, `build.py`, CI en tres sistemas, `pyproject.toml`; límites por sistema y deduplicación NFC | 11 archivos | 10,82 MB | `10cfe5452d4e163d5652c79b8612e2469502f8f7ab2e595e28a9dcdabdac77a1` |
+| [**2.2**](https://github.com/samueldedios/SplitPDF/releases/tag/v2.2) | 2026-12-01 | Paquete `separador/` por responsabilidades, API de biblioteca (`separar_pdf`), `PDFCifrado`, README/CHANGELOG, pruebas `unittest` y ruff | 35 archivos | 10,87 MB | `f986471cb4a0fad76c67c73bac9e849e0a613675d4cdacef6476c9f1deb9841a` |
+| [**3.0**](https://github.com/samueldedios/SplitPDF/releases/tag/v3.0) | 2026-12-01 | Interfaz web local (HTTP + SSE) sin frameworks; se elimina tkinter y el `.exe` baja a ~8,4 MB; `--web`, `--puerto`, `--sin-navegador` | 42 archivos | 8,36 MB | `15035279c940661ad7dc7bb89fb670af3d1d6ace2f6ca88417923266cd56575c` |
+| [**3.1**](https://github.com/samueldedios/SplitPDF/releases/tag/v3.1) | 2026-12-01 | Ventana de aplicación propia (motor web del sistema), diálogos nativos, guardado junto al PDF original y diseño de una sola pantalla | 44 archivos | 11,26 MB | `e0e06975f2a346f9bed5986fd687d34fd45d4ec5433c5c5cc2b3415bc9ac9513` |
 
 La **1.0** (2026-11-25) solo consta en el [CHANGELOG](../CHANGELOG.md): no se
 conservó un paquete completo de esa versión.
