@@ -33,6 +33,20 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 - También funciona como **programa de consola** y como **biblioteca**.
 - Cada PDF generado se **verifica** volviéndolo a leer (1 página, mismo texto).
 
+## ¿Para qué sirve?
+
+Para emitir los certificados de un curso o evento se suele diseñar una sola
+plantilla en Word, InDesign u otro programa de diseño, y llenar el nombre desde
+una base de datos (combinación de correspondencia o combinación de datos). El
+resultado es **un solo PDF largo**, con un certificado por página. Pero cada
+participante necesita **su propio archivo, con su nombre**.
+
+Hacerlo a mano —extraer página por página y renombrar cada archivo— es lento y
+propenso a errores cuando hay decenas o cientos de certificados.
+**PDF Split Certificates** lo automatiza: lee el nombre impreso en cada página y
+guarda esa página como un PDF independiente con ese nombre. Todo ocurre en tu
+computadora, sin conexión, sin IA y sin subir los archivos a ningún servicio.
+
 ## Descargar
 
 | Plataforma | Archivo | Requisitos |
@@ -53,11 +67,20 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 > sospechoso. La versión en carpeta no se autoextrae. Más detalles en
 > [docs/ejecutables.md](docs/ejecutables.md).
 
-## Inicio rápido
+## Cómo se usa
 
-1. Descarga el ejecutable de la última versión y ábrelo (doble clic).
-2. Pulsa **Elegir PDF…** y selecciona uno o varios PDF de certificados.
-3. Pulsa **Separar certificados**. Al terminar, usa **Abrir carpeta**.
+1. **Genera los certificados** desde tu plantilla con la combinación de datos y
+   expórtalos a un solo PDF (una página por persona).
+2. **Abre PDF Split Certificates** y pulsa **Elegir PDF…**
+3. **Pulsa Separar certificados.** El programa detecta el nombre en cada página
+   (frases como «Otorgado a» o «Certifica que», el texto más destacado o los
+   campos de formulario) y crea un PDF por persona.
+4. **Pulsa Abrir carpeta.** Los archivos quedan junto al original, en
+   `<nombre>_separados`; por ejemplo, `María_de_la_Cruz_Gómez.pdf`.
+
+Si la detección automática no acierta, puedes indicar la lista de nombres en
+orden, un patrón o la línea donde está el nombre. Con `--vista-previa` revisas
+los nombres antes de crear los archivos.
 
 Por consola:
 
@@ -78,7 +101,7 @@ pdf-split-certificates a.pdf b.pdf --lista-envio lista.csv
 | [docs/ejecutables.md](docs/ejecutables.md) | Compilar y publicar en Windows, macOS y Linux; firma y antivirus |
 | [docs/desarrollo.md](docs/desarrollo.md) | Entorno, pruebas, análisis estático, compilación y CI |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de versiones |
-| [historico/](historico/README.md) | Código congelado de las versiones 2.0 – 3.1 (paquetes completos en la versión «Archivo histórico») |
+| [historico/](historico/README.md) | Código congelado de las versiones 2.0 – 3.1 (paquete original en la release de cada versión) |
 | [LEEME.txt](LEEME.txt) | Guía rápida que se distribuye junto al ejecutable |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo proponer cambios y reportar fallos |
 

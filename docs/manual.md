@@ -1,13 +1,20 @@
 # Manual de usuario
 
-Guía completa de **PDF Split Certificates 3.4**. Para la versión de una página,
+Guía completa de **PDF Split Certificates 3.6**. Para la versión de una página,
 consulta [LEEME.txt](../LEEME.txt).
 
 ## 1. Qué hace
 
-Toma un PDF con un certificado por página y genera **un PDF por persona**,
+Para emitir los certificados de un curso o evento se diseña una plantilla y se
+rellena el nombre desde una base de datos (combinación de correspondencia); el
+resultado es **un solo PDF largo, con un certificado por página**. Cada
+participante necesita **su propio archivo, con su nombre**, y hacerlo a mano es
+lento y propenso a errores.
+
+El programa lo automatiza: toma ese PDF y genera **un PDF por persona**,
 nombrando cada archivo con el nombre del participante. Por defecto los guarda
-**en la misma carpeta del PDF original**.
+**en la misma carpeta del PDF original**. Todo ocurre en tu computadora, sin
+conexión, sin IA y sin subir los archivos a ningún servicio.
 
 ```
 Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf

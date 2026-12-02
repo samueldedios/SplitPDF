@@ -16,6 +16,12 @@ QUÉ HACE
   nombrando cada archivo con el nombre del participante. Por defecto los
   guarda EN LA MISMA CARPETA del PDF original.
 
+PARA QUÉ SIRVE
+  Cuando los certificados salen de una plantilla con combinación de
+  correspondencia, el resultado es un solo PDF con una página por persona.
+  Aquí se separa en un archivo por participante, con su nombre, sin conexión y
+  sin subir nada a ningún servicio.
+
 REQUISITOS
   - Windows 10 u 11, macOS 11+ o Linux de 64 bits.
   - Con el .exe: nada más (no instala, no requiere administrador).
