@@ -3,6 +3,29 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [3.4] - 2026-12-01
+
+### Añadido
+
+- **Icono nuevo** (`assets/pdf_split_certificates.svg`): se usa en el
+  ejecutable (`.ico` multijauris), en el icono de macOS (`.icns`), como
+  favicon de la interfaz (`favicon.svg` + `favicon.png`) y en la cabecera de la
+  ventana.
+
+### Cambios
+
+- **El programa pasa a llamarse «PDF Split Certificates»** y el ejecutable
+  **`PDF-Split_Certificates.exe`**. Cambian también los lanzadores
+  (`PDF Split Certificates.bat` / `.command`), el script de entrada
+  (`pdf_split_certificates.py`) y el comando instalado
+  (`pdf-split-certificates`; se mantienen los alias `split-certificates-pdf` y
+  `separar-certificados`).
+- **Versión portable en carpeta**: `python build.py --carpeta` genera
+  `dist/PDF-Split_Certificates/` y `dist/PDF-Split_Certificates-portable.zip`.
+  Al no autoextraerse en `%TEMP%`, los antivirus heurísticos la marcan mucho
+  menos que el ejecutable de un solo archivo. El CI la compila en Windows.
+- La portada y la imagen social se regeneran con el nombre y el icono nuevos.
+
 ## [3.3] - 2026-12-01
 
 ### Añadido
@@ -19,7 +42,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Cambios
 
-- El ejecutable de Windows se llama **`Split_Certificates_PDF.exe`** (guiones
+- El ejecutable de Windows se llama **`PDF-Split_Certificates.exe`** (guiones
   bajos en lugar de espacios), igual que los artefactos de macOS y Linux.
 - `build.py` incluye la carpeta `idiomas/` en el ejecutable y
   `pyproject.toml` la empaqueta en el wheel.
@@ -28,17 +51,17 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Cambios
 
-- **El programa pasa a llamarse «Split Certificates PDF»** (antes «Separar
+- **El programa pasa a llamarse «PDF Split Certificates»** (antes «Separar
   certificados»), para coincidir con el repositorio. Afecta al nombre de la
   ventana, al título de la interfaz, al ejecutable y a los lanzadores.
-- Archivos renombrados: `Split Certificates PDF.exe`, `Split Certificates
-  PDF.bat`, `Split Certificates PDF.command`, `split-certificates-pdf.sh`,
-  `split_certificates_pdf.py` y `assets/split_certificates_pdf.ico`.
-- El comando instalado pasa a ser **`split-certificates-pdf`**. Se mantiene
+- Archivos renombrados: `PDF Split Certificates.exe`, `Split Certificates
+  PDF.bat`, `PDF Split Certificates.command`, `pdf-split-certificates.sh`,
+  `pdf_split_certificates.py` y `assets/pdf_split_certificates.ico`.
+- El comando instalado pasa a ser **`pdf-split-certificates`**. Se mantiene
   `separar-certificados` como alias de compatibilidad para los scripts
   existentes.
 - Carpetas de trabajo y del perfil de la ventana renombradas
-  (`split-certificates-pdf`, `SplitCertificatesPDF`).
+  (`pdf-split-certificates`, `PDFSplitCertificates`).
 
 ### Añadido
 
@@ -122,7 +145,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Cambios
 - `tests/` reúne la batería completa (727 comprobaciones) y el validador independiente.
-- `pyproject.toml`: punto de entrada `split-certificates-pdf`, versión dinámica y
+- `pyproject.toml`: punto de entrada `pdf-split-certificates`, versión dinámica y
   dependencias de desarrollo opcionales.
 - Mismo comportamiento y mismos nombres de archivo que 2.1 (verificado byte a byte).
 
@@ -133,7 +156,7 @@ versionado [SemVer](https://semver.org/lang/es/).
 
 ### Añadido
 - Soporte de **macOS y Linux** además de Windows.
-- Lanzadores `Split Certificates PDF.command` (macOS) y `split-certificates-pdf.sh`.
+- Lanzadores `PDF Split Certificates.command` (macOS) y `pdf-split-certificates.sh`.
 - `build.py` para compilar en el sistema actual y flujo de GitHub Actions para
   compilar en Windows, macOS (Intel/ARM) y Linux.
 - `pyproject.toml` para instalar con `pipx`/`pip`.

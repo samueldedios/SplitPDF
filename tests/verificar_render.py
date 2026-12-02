@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-SCRIPT = RAIZ / "split_certificates_pdf.py"
+SCRIPT = RAIZ / "pdf_split_certificates.py"
 RENDER = Path(__file__).resolve().parent / "render_winrt.ps1"
 
 

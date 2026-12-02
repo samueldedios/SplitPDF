@@ -30,8 +30,8 @@ def configurar_consola() -> None:
 
 def nombre_programa() -> str:
     if getattr(sys, "frozen", False):
-        return "Split Certificates PDF"
-    return "split_certificates_pdf.py"
+        return "PDF Split Certificates"
+    return "pdf_split_certificates.py"
 
 
 def crear_parser() -> argparse.ArgumentParser:

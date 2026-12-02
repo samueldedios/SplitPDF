@@ -1,15 +1,15 @@
-SPLIT CERTIFICATES PDF 3.3
+PDF SPLIT CERTIFICATES 3.4
 ==========================
 Un PDF por participante, con su nombre en el archivo.
 Windows, macOS y Linux · ventana propia (sin el navegador) · todo en una pantalla.
 
 FORMAS DE USO
-  1) Ventana propia (recomendada): doble clic en "Split_Certificates_PDF.exe"
+  1) Ventana propia (recomendada): doble clic en "PDF-Split_Certificates.exe"
      (Windows) o en el lanzador de tu sistema. Se abre una ventana de la
      aplicación, no una pestaña del navegador.
   2) Arrastrar el PDF sobre el .exe/.bat/.command/.sh: proceso directo.
-  3) Consola: "Split_Certificates_PDF.exe" certificados.pdf  (o python -m separador).
-  4) Instalado: pipx install .  ->  comando "split-certificates-pdf".
+  3) Consola: "PDF-Split_Certificates.exe" certificados.pdf  (o python -m separador).
+  4) Instalado: pipx install .  ->  comando "pdf-split-certificates".
 
 QUÉ HACE
   Toma un PDF con un certificado por página y genera un PDF por persona,
@@ -26,9 +26,9 @@ REQUISITOS
 
 VENTANA PROPIA (3 pasos, todo en una pantalla)
   1. Abre el programa sin argumentos:
-       Windows: doble clic en "Split_Certificates_PDF.exe"
-       macOS:   doble clic en "Split Certificates PDF.command"
-       Linux:   ./split-certificates-pdf.sh   (o python3 -m separador)
+       Windows: doble clic en "PDF-Split_Certificates.exe"
+       macOS:   doble clic en "PDF Split Certificates.command"
+       Linux:   ./pdf-split-certificates.sh   (o python3 -m separador)
      Se abre una ventana independiente (sin pestañas, sin barra de direcciones,
      con su propio icono y tamaño). No comparte historial ni extensiones con tu
      navegador.
@@ -57,7 +57,7 @@ VENTANA PROPIA (3 pasos, todo en una pantalla)
   Para usar un puerto fijo:   --puerto 8765
 
 USO CON EL .EXE ARRASTRANDO UN PDF
-  1. Arrastra el PDF sobre "Split_Certificates_PDF.exe".
+  1. Arrastra el PDF sobre "PDF-Split_Certificates.exe".
   2. Se procesa en la ventana negra, mostrando el avance.
   3. Se crea "<nombre_del_pdf>_separados" junto al PDF, con un PDF por persona
      y "_registro.csv" (página, nombre detectado, archivo, método).
@@ -70,13 +70,13 @@ USO CON EL .EXE ARRASTRANDO UN PDF
 
 USO EN macOS Y LINUX
   macOS:
-     chmod +x "Split Certificates PDF.command"     (una sola vez)
-     doble clic en "Split Certificates PDF.command"
+     chmod +x "PDF Split Certificates.command"     (una sola vez)
+     doble clic en "PDF Split Certificates.command"
      Si macOS lo bloquea: clic derecho > Abrir, o
-        xattr -d com.apple.quarantine "Split Certificates PDF.command"
+        xattr -d com.apple.quarantine "PDF Split Certificates.command"
   Linux:
-     ./split-certificates-pdf.sh certificados.pdf
-     ./split-certificates-pdf.sh --web              (interfaz gráfica)
+     ./pdf-split-certificates.sh certificados.pdf
+     ./pdf-split-certificates.sh --web              (interfaz gráfica)
   También: python3 -m separador --web
 
 NOMBRES DE ARCHIVO
@@ -104,22 +104,22 @@ NOMBRES DE ARCHIVO
      --sufijo " - Taller 2026"   ->  María_Pérez_Taller_2026.pdf
 
 OPCIONES (consola)
-  py split_certificates_pdf.py certificados.pdf                  separa todo
-  py split_certificates_pdf.py certificados.pdf --vista-previa    solo muestra los nombres
-  py split_certificates_pdf.py certificados.pdf --debug --vista-previa   muestra el texto leído
-  py split_certificates_pdf.py certificados.pdf -o "D:\Certificados"     carpeta de salida
-  py split_certificates_pdf.py certificados.pdf --paginas 1-10,15        solo esas páginas
-  py split_certificates_pdf.py certificados.pdf --nombres lista.txt      un nombre por página
-  py split_certificates_pdf.py certificados.pdf --patron "otorga a:?\s*(.+)"
-  py split_certificates_pdf.py certificados.pdf --linea 3                usa la 3a línea
-  py split_certificates_pdf.py certificados.pdf --lista-envio lista.csv  CSV para el envío
-  py split_certificates_pdf.py certificados.pdf --sobrescribir           reemplaza PDF existentes
-  py split_certificates_pdf.py certificados.pdf --sin-verificar          más rápido (no revisa)
-  py split_certificates_pdf.py a.pdf b.pdf c.pdf                 varios PDF a la vez
-  py split_certificates_pdf.py --web                             interfaz gráfica
-  py split_certificates_pdf.py --help                            ayuda completa
+  py pdf_split_certificates.py certificados.pdf                  separa todo
+  py pdf_split_certificates.py certificados.pdf --vista-previa    solo muestra los nombres
+  py pdf_split_certificates.py certificados.pdf --debug --vista-previa   muestra el texto leído
+  py pdf_split_certificates.py certificados.pdf -o "D:\Certificados"     carpeta de salida
+  py pdf_split_certificates.py certificados.pdf --paginas 1-10,15        solo esas páginas
+  py pdf_split_certificates.py certificados.pdf --nombres lista.txt      un nombre por página
+  py pdf_split_certificates.py certificados.pdf --patron "otorga a:?\s*(.+)"
+  py pdf_split_certificates.py certificados.pdf --linea 3                usa la 3a línea
+  py pdf_split_certificates.py certificados.pdf --lista-envio lista.csv  CSV para el envío
+  py pdf_split_certificates.py certificados.pdf --sobrescribir           reemplaza PDF existentes
+  py pdf_split_certificates.py certificados.pdf --sin-verificar          más rápido (no revisa)
+  py pdf_split_certificates.py a.pdf b.pdf c.pdf                 varios PDF a la vez
+  py pdf_split_certificates.py --web                             interfaz gráfica
+  py pdf_split_certificates.py --help                            ayuda completa
 
-  Con el .exe, sustituye "py split_certificates_pdf.py" por "Split_Certificates_PDF.exe".
+  Con el .exe, sustituye "py pdf_split_certificates.py" por "PDF-Split_Certificates.exe".
 
 CÓMO DETECTA EL NOMBRE (en este orden)
   1. --nombres archivo.txt / .csv: un nombre por página, en orden.
@@ -141,13 +141,13 @@ CÓMO DETECTA EL NOMBRE (en este orden)
      f) Entiende las capas de texto invisibles de Canva/Illustrator.
 
   Para ver exactamente qué lee cada página:
-     py split_certificates_pdf.py certificados.pdf --debug --vista-previa
+     py pdf_split_certificates.py certificados.pdf --debug --vista-previa
 
 INTEGRACIÓN CON "ENVIAR CERTIFICADOS"
   Con --lista-envio lista.csv se crea un CSV con las columnas
   Correo;Nombre;Archivo, listo para el script de envío por Outlook.
 
-     py split_certificates_pdf.py certificados.pdf --lista-envio lista.csv
+     py pdf_split_certificates.py certificados.pdf --lista-envio lista.csv
 
 LÍMITES
   - PDF escaneado (solo imagen): no hay texto que leer. Usa --nombres lista.txt.
@@ -184,18 +184,26 @@ CÓMO FUNCIONA POR DENTRO (resumen técnico)
     HTML/CSS/JS estándar, sin frameworks ni CDN: eventos en vivo por SSE,
     token de sesión, validación de Host y descargas por streaming.
 
+CAMBIOS DE LA VERSIÓN 3.4
+  - El programa pasa a llamarse "PDF Split Certificates" y el ejecutable
+    PDF-Split_Certificates.exe; cambian también los lanzadores y el comando
+    instalado (pdf-split-certificates).
+  - Nueva versión portable en carpeta: descomprime
+    PDF-Split_Certificates-portable.zip y ejecuta el .exe de dentro. No se
+    autoextrae, así que los antivirus heurísticos la marcan mucho menos.
+
 CAMBIOS DE LA VERSIÓN 3.3
   - Interfaz en español e inglés: elige el idioma del sistema al abrir y puedes
     cambiarlo en la cabecera; se recuerda para la próxima vez.
-  - El ejecutable de Windows se llama Split_Certificates_PDF.exe (guiones bajos)
+  - El ejecutable de Windows se llama PDF-Split_Certificates.exe (guiones bajos)
     y hay binarios publicados para macOS y Linux.
   - Guías nuevas en docs/: idiomas.md y ejecutables.md.
 
 CAMBIOS DE LA VERSIÓN 3.2
-  - El programa pasa a llamarse "Split Certificates PDF" (antes "Separar
+  - El programa pasa a llamarse "PDF Split Certificates" (antes "Separar
     certificados"), igual que el repositorio. Cambian el ejecutable, los
     lanzadores y el comando instalado.
-  - Comando nuevo: split-certificates-pdf. El anterior, separar-certificados,
+  - Comando nuevo: pdf-split-certificates. El anterior, separar-certificados,
     sigue funcionando como alias.
   - Licencia GPL-3.0-or-later (ver LICENSE) y documentación en docs/.
   - Portada del repositorio y metadatos del paquete actualizados.
@@ -237,11 +245,11 @@ CAMBIOS DE LA VERSIÓN 2.0
     --sin-acentos; versión .exe portable.
 
 ARCHIVOS
-  Split_Certificates_PDF.exe      portable para Windows, sin Python
-  Split Certificates PDF.bat      lanzador Windows
-  Split Certificates PDF.command  lanzador macOS
-  split-certificates-pdf.sh       lanzador Linux
-  split_certificates_pdf.py       punto de entrada (arrastrar y soltar)
+  PDF-Split_Certificates.exe      portable para Windows, sin Python
+  PDF Split Certificates.bat      lanzador Windows
+  PDF Split Certificates.command  lanzador macOS
+  pdf-split-certificates.sh       lanzador Linux
+  pdf_split_certificates.py       punto de entrada (arrastrar y soltar)
   separador/                      programa en módulos (web/, escritorio.py, dialogos.py)
   tests/                          pruebas automáticas y validador de PDF
   docs/                           manual, arquitectura y guía de desarrollo
@@ -256,6 +264,6 @@ ARCHIVOS
   LEEME.txt                       este archivo
 
 LICENCIA
-  Split Certificates PDF se distribuye bajo la GNU General Public License
+  PDF Split Certificates se distribuye bajo la GNU General Public License
   v3.0 o posterior (GPL-3.0-or-later). El texto completo está en LICENSE.
   Copyright (C) 2026 samueldedios.

@@ -1,6 +1,6 @@
 # Manual de usuario
 
-Guía completa de **Split Certificates PDF 3.2**. Para la versión de una página,
+Guía completa de **PDF Split Certificates 3.4**. Para la versión de una página,
 consulta [LEEME.txt](../LEEME.txt).
 
 ## 1. Qué hace
@@ -18,8 +18,8 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 | Forma de uso | Requisito |
 |---|---|
 | Ejecutable de Windows | Nada (no instala, no requiere administrador) |
-| `Split Certificates PDF.command` (macOS) | Python 3 |
-| `split-certificates-pdf.sh` (Linux) | Python 3 |
+| `PDF Split Certificates.command` (macOS) | Python 3 |
+| `pdf-split-certificates.sh` (Linux) | Python 3 |
 | `python -m separador` | Python 3.8 o superior |
 | Ventana propia | Edge, Chrome, Chromium o Brave (en Windows, Edge ya viene) |
 
@@ -31,9 +31,14 @@ funciona igual.
 1. **Ventana propia (recomendada).** Doble clic en el ejecutable o lanzador.
 2. **Arrastrar y soltar.** Arrastra el PDF sobre el `.exe`, `.bat`, `.command`
    o `.sh` y se procesa en la consola.
-3. **Consola.** `Split_Certificates_PDF.exe certificados.pdf`
+3. **Consola.** `PDF-Split_Certificates.exe certificados.pdf`
    (o `python -m separador certificados.pdf`).
-4. **Instalado.** `pipx install .` y luego el comando `split-certificates-pdf`.
+4. **Instalado.** `pipx install .` y luego el comando `pdf-split-certificates`.
+
+> **Versión en carpeta (recomendada en Windows).** Si el antivirus se queja del
+> archivo único, descarga `PDF-Split_Certificates-portable.zip`, descomprímelo y
+> ejecuta el `.exe` que hay dentro. No se autoextrae en `%TEMP%`, que es lo que
+> dispara los avisos heurísticos.
 
 ## 4. La ventana (3 pasos, una sola pantalla)
 
@@ -54,28 +59,28 @@ Al cerrar la ventana se cierra también el programa (el servidor se detiene).
 ### Parámetros de la ventana
 
 ```bash
-split-certificates-pdf                       # ventana propia
-split-certificates-pdf --navegador           # abrir en el navegador
-split-certificates-pdf --tamano 1280x800     # tamaño de la ventana
-split-certificates-pdf --sin-navegador       # solo servidor; muestra la dirección
-split-certificates-pdf --puerto 8765         # puerto fijo
+pdf-split-certificates                       # ventana propia
+pdf-split-certificates --navegador           # abrir en el navegador
+pdf-split-certificates --tamano 1280x800     # tamaño de la ventana
+pdf-split-certificates --sin-navegador       # solo servidor; muestra la dirección
+pdf-split-certificates --puerto 8765         # puerto fijo
 ```
 
 ## 5. Uso por consola
 
 ```bash
-split-certificates-pdf certificados.pdf                  # separa todo
-split-certificates-pdf certificados.pdf --vista-previa   # solo muestra los nombres
-split-certificates-pdf certificados.pdf --debug --vista-previa
-split-certificates-pdf certificados.pdf -o "D:\Certificados"
-split-certificates-pdf certificados.pdf --paginas 1-10,15
-split-certificates-pdf certificados.pdf --nombres lista.txt
-split-certificates-pdf certificados.pdf --patron "otorga a:?\s*(.+)"
-split-certificates-pdf certificados.pdf --linea 3
-split-certificates-pdf certificados.pdf --lista-envio lista.csv
-split-certificates-pdf certificados.pdf --sobrescribir
-split-certificates-pdf certificados.pdf --sin-verificar
-split-certificates-pdf a.pdf b.pdf c.pdf
+pdf-split-certificates certificados.pdf                  # separa todo
+pdf-split-certificates certificados.pdf --vista-previa   # solo muestra los nombres
+pdf-split-certificates certificados.pdf --debug --vista-previa
+pdf-split-certificates certificados.pdf -o "D:\Certificados"
+pdf-split-certificates certificados.pdf --paginas 1-10,15
+pdf-split-certificates certificados.pdf --nombres lista.txt
+pdf-split-certificates certificados.pdf --patron "otorga a:?\s*(.+)"
+pdf-split-certificates certificados.pdf --linea 3
+pdf-split-certificates certificados.pdf --lista-envio lista.csv
+pdf-split-certificates certificados.pdf --sobrescribir
+pdf-split-certificates certificados.pdf --sin-verificar
+pdf-split-certificates a.pdf b.pdf c.pdf
 ```
 
 | Opción | Efecto |
@@ -141,7 +146,7 @@ Ejemplos:
 Para ver exactamente qué lee cada página:
 
 ```bash
-split-certificates-pdf certificados.pdf --debug --vista-previa
+pdf-split-certificates certificados.pdf --debug --vista-previa
 ```
 
 ## 8. Integración con «Enviar certificados»
@@ -150,7 +155,7 @@ Con `--lista-envio lista.csv` se crea un CSV con las columnas
 `Correo;Nombre;Archivo`, listo para el script de envío por Outlook:
 
 ```bash
-split-certificates-pdf certificados.pdf --lista-envio lista.csv
+pdf-split-certificates certificados.pdf --lista-envio lista.csv
 ```
 
 ## 9. Límites conocidos
@@ -178,14 +183,14 @@ split-certificates-pdf certificados.pdf --lista-envio lista.csv
 ## 11. macOS y Linux
 
 ```bash
-chmod +x "Split Certificates PDF.command"     # una sola vez
-./Split Certificates PDF.command              # macOS
-./split-certificates-pdf.sh certificados.pdf  # Linux
-./split-certificates-pdf.sh --web             # Linux, interfaz gráfica
+chmod +x "PDF Split Certificates.command"     # una sola vez
+./PDF Split Certificates.command              # macOS
+./pdf-split-certificates.sh certificados.pdf  # Linux
+./pdf-split-certificates.sh --web             # Linux, interfaz gráfica
 ```
 
 Si macOS bloquea el lanzador: clic derecho > Abrir, o
-`xattr -d com.apple.quarantine "Split Certificates PDF.command"`.
+`xattr -d com.apple.quarantine "PDF Split Certificates.command"`.
 
 ## 12. Privacidad
 

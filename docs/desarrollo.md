@@ -1,6 +1,6 @@
 # Guía de desarrollo
 
-Cómo preparar el entorno, probar, compilar y publicar **Split Certificates PDF**.
+Cómo preparar el entorno, probar, compilar y publicar **PDF Split Certificates**.
 
 ## 1. Requisitos
 
@@ -24,7 +24,7 @@ python -m pip install -e ".[dev]"      # ruff y pytest
 Comprobaciones rápidas:
 
 ```bash
-python split_certificates_pdf.py --version
+python pdf_split_certificates.py --version
 python -m separador --help
 ```
 
@@ -57,7 +57,7 @@ reglas `E`, `F`, `W`, `I`, `B`, `UP`, con las excepciones documentadas (formato
 ## 5. Estructura
 
 ```
-split_certificates_pdf.py   punto de entrada para arrastrar y soltar
+pdf_split_certificates.py   punto de entrada para arrastrar y soltar
 separador/
 ├── cli.py                  argumentos y consola
 ├── servicio.py             núcleo: separar_pdf()
@@ -85,9 +85,9 @@ Genera en `dist/`:
 
 | Sistema | Artefacto |
 |---|---|
-| Windows | `Split_Certificates_PDF.exe` (un archivo, sin Python) |
-| macOS | binario `Split Certificates PDF` |
-| Linux | binario `Split Certificates PDF` y `.tar.gz` |
+| Windows | `PDF-Split_Certificates.exe` (un archivo, sin Python) |
+| macOS | binario `PDF Split Certificates` |
+| Linux | binario `PDF Split Certificates` y `.tar.gz` |
 
 PyInstaller **no compila para otros sistemas**: hay que ejecutarlo en cada uno
 (o usar el flujo de GitHub Actions). El ejecutable incluye la interfaz web
@@ -115,18 +115,18 @@ salen de `assets/version_info.txt`.
 4. Compila el ejecutable y compruébalo:
 
    ```powershell
-   (Get-Item "dist\Split_Certificates_PDF.exe").VersionInfo.ProductVersion
+   (Get-Item "dist\PDF-Split_Certificates.exe").VersionInfo.ProductVersion
    ```
 
 5. Crea la etiqueta y súbela:
 
    ```bash
-   git tag -a v3.2 -m "Split Certificates PDF 3.2"
+   git tag -a v3.2 -m "PDF Split Certificates 3.2"
    git push origin main --tags
    ```
 
 6. Crea el *release* en GitHub con `v3.2`, adjunta
-   `dist/Split_Certificates_PDF.exe` y pega las notas del changelog.
+   `dist/PDF-Split_Certificates.exe` y pega las notas del changelog.
 
 La etiqueta dispara `compilar` y `paquete`, que dejan los artefactos de cada
 sistema como *artifacts* del workflow.

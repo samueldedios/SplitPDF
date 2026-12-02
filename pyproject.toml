@@ -3,7 +3,7 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "split-certificates-pdf"
+name = "pdf-split-certificates"
 dynamic = ["version"]
 description = "Separa un PDF de certificados en un PDF por participante, nombrando cada archivo con el nombre de la persona"
 readme = "README.md"
@@ -42,14 +42,15 @@ Releases = "https://github.com/samueldedios/SplitPDF/releases"
 dev = ["ruff>=0.6", "pytest>=7"]
 
 [project.scripts]
-split-certificates-pdf = "separador.cli:cli"
-separar-certificados = "separador.cli:cli"  # alias de compatibilidad con scripts antiguos
+pdf-split-certificates = "separador.cli:cli"
+split-certificates-pdf = "separador.cli:cli"   # alias de la 3.3
+separar-certificados = "separador.cli:cli"     # alias de la 3.2
 
 [tool.setuptools.packages.find]
 include = ["separador*"]
 
 [tool.setuptools.package-data]
-"separador.web" = ["*.html", "*.css", "*.js", "*.svg", "idiomas/*.json"]
+"separador.web" = ["*.html", "*.css", "*.js", "*.svg", "*.png", "idiomas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "separador.__version__"}

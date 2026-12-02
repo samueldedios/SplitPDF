@@ -19,7 +19,7 @@ Cómo está organizado el programa y por qué. Para el uso diario, consulta el
 ## 2. Capas y dependencias
 
 ```
-split_certificates_pdf.py   ← punto de entrada para arrastrar y soltar
+pdf_split_certificates.py   ← punto de entrada para arrastrar y soltar
         │
       cli.py ──────────────► web/servidor.py ──► (HTML/CSS/JS)
         │                        │

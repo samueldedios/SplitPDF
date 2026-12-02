@@ -1,4 +1,4 @@
-# Contribuir a Split Certificates PDF
+# Contribuir a PDF Split Certificates
 
 Gracias por querer mejorar el proyecto. Estas reglas son pocas y sencillas.
 

@@ -69,15 +69,22 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller
 
       - name: Comprobar que arranca
-        run: python split_certificates_pdf.py --version
+        run: python pdf_split_certificates.py --version
 
       - name: Compilar
         run: python build.py
 
+      # Versión portable en carpeta: no se autoextrae al arrancar, así que los
+      # antivirus heurísticos la marcan mucho menos que el ejecutable de un solo
+      # archivo. Solo tiene sentido en Windows.
+      - name: Compilar versión portable (carpeta)
+        if: runner.os == 'Windows'
+        run: python build.py --carpeta
+
       - name: Publicar artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: split-certificates-pdf-${{ matrix.nombre }}
+          name: pdf-split-certificates-${{ matrix.nombre }}
           path: dist/*
           if-no-files-found: error
 
@@ -95,6 +102,6 @@ jobs:
       - run: python -m build
       - uses: actions/upload-artifact@v4
         with:
-          name: split-certificates-pdf-wheel
+          name: pdf-split-certificates-wheel
           path: dist/*
           if-no-files-found: error

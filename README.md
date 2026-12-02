@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/portada.png" alt="Split Certificates PDF — un PDF por participante" width="100%">
+  <img src="assets/portada.png" alt="PDF Split Certificates — un PDF por participante" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/plataforma-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Windows, macOS y Linux">
 </p>
 
-# Split Certificates PDF
+# PDF Split Certificates
 
 Convierte un PDF con un certificado por página en **un PDF por participante**,
 con el nombre de la persona en el archivo y sin espacios ni guiones.
@@ -34,15 +34,21 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 
 | Plataforma | Archivo | Requisitos |
 |---|---|---|
-| Windows (recomendado) | [`Split_Certificates_PDF.exe`](../../releases/latest) — portable, sin instalación | ninguno |
-| macOS | `Split_Certificates_PDF-macos-arm64.zip` desde **Releases** | ninguno |
-| Linux | `Split_Certificates_PDF-linux-x64.tar.gz` desde **Releases** | ninguno |
-| Cualquiera con Python | `pipx install .` → comando `split-certificates-pdf` | Python 3.8+ |
+| Windows (recomendado) | [`PDF-Split_Certificates-portable.zip`](../../releases/latest) — carpeta portable; no se autoextrae, así que **casi no dispara avisos de antivirus** | ninguno |
+| Windows (un solo archivo) | `PDF-Split_Certificates.exe` — más cómodo, pero SmartScreen y algunos antivirus heurísticos pueden pedir confirmación | ninguno |
+| macOS | `PDF-Split_Certificates-macos-arm64.zip` / `-macos-x64.zip` desde **Releases** | ninguno |
+| Linux | `PDF-Split_Certificates-linux-x64.tar.gz` desde **Releases** | ninguno |
+| Cualquiera con Python | `pipx install .` → comando `pdf-split-certificates` | Python 3.8+ |
 
 > Los ejecutables se publican en **[Releases](../../releases)**, no dentro del
-> árbol de Git, para que el repositorio se mantenga ligero y cada versión tenga
-> su binario y sus notas asociados. Cada versión incluye un `SHA256SUMS.txt`
-> para verificar la descarga.
+> árbol de Git. Cada versión incluye un `SHA256SUMS.txt` para verificar la
+> descarga.
+>
+> **Por qué el ZIP y no el `.exe` suelto**: los ejecutables de un solo archivo de
+> PyInstaller se descomprimen en `%TEMP%` al arrancar; ese comportamiento es el
+> que los antivirus heurísticos (Kaspersky PDM, por ejemplo) marcan como
+> sospechoso. La versión en carpeta no se autoextrae. Más detalles en
+> [docs/ejecutables.md](docs/ejecutables.md).
 
 ## Inicio rápido
 
@@ -53,10 +59,10 @@ Certificado - MARÍA DE LA CRUZ GÓMEZ.pdf   ->   María_de_la_Cruz_Gómez.pdf
 Por consola:
 
 ```bash
-split-certificates-pdf certificados.pdf
-split-certificates-pdf certificados.pdf --vista-previa --debug
-split-certificates-pdf certificados.pdf --sin-acentos -o ./salida
-split-certificates-pdf a.pdf b.pdf --lista-envio lista.csv
+pdf-split-certificates certificados.pdf
+pdf-split-certificates certificados.pdf --vista-previa --debug
+pdf-split-certificates certificados.pdf --sin-acentos -o ./salida
+pdf-split-certificates a.pdf b.pdf --lista-envio lista.csv
 ```
 
 ## Documentación
@@ -75,10 +81,10 @@ split-certificates-pdf a.pdf b.pdf --lista-envio lista.csv
 ## Interfaz gráfica (ventana propia)
 
 ```bash
-split-certificates-pdf                       # ventana propia (o navegador si no hay motor)
-split-certificates-pdf --navegador           # forzar navegador
-split-certificates-pdf --tamano 1280x800     # tamaño de la ventana
-split-certificates-pdf --sin-navegador       # solo servidor, muestra la dirección
+pdf-split-certificates                       # ventana propia (o navegador si no hay motor)
+pdf-split-certificates --navegador           # forzar navegador
+pdf-split-certificates --tamano 1280x800     # tamaño de la ventana
+pdf-split-certificates --sin-navegador       # solo servidor, muestra la dirección
 ```
 
 - **Diálogo nativo** para elegir varios PDF (rutas reales, Windows/macOS/Linux).
@@ -127,7 +133,7 @@ argparse. Opciones inválidas lanzan `ValueError`; un PDF ilegible lanza
 ## Arquitectura (resumen)
 
 ```
-split_certificates_pdf.py      punto de entrada (arrastrar y soltar)
+pdf_split_certificates.py      punto de entrada (arrastrar y soltar)
 separador/
 ├── cli.py                   argumentos, consola, lanzador de la interfaz web
 ├── servicio.py              núcleo: Opciones, Resultado, separar_pdf
@@ -167,7 +173,7 @@ licencia y se conserven los avisos de copyright.
 Consulta el texto completo en [LICENSE](LICENSE).
 
 ```
-Split Certificates PDF
+PDF Split Certificates
 Copyright (C) 2026 samueldedios
 
 This program is free software: you can redistribute it and/or modify

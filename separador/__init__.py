@@ -1,4 +1,4 @@
-﻿"""Split Certificates PDF: un PDF por participante, con el nombre en el archivo.
+﻿"""PDF Split Certificates: un PDF por participante, con el nombre en el archivo.
 
 Uso como programa:
 
@@ -15,7 +15,7 @@ Uso como biblioteca:
 from .pdf.lector import PDF, PDFCifrado, PDFError
 from .servicio import Opciones, Resultado, separar_pdf, verificar_pdf
 
-__version__ = "3.3"
+__version__ = "3.4"
 
 __all__ = [
     "PDF",

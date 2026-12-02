@@ -37,6 +37,7 @@ TIPOS = {
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
+    ".png": "image/png",
     ".ico": "image/x-icon",
 }
 IDIOMAS = ("es", "en")
@@ -45,7 +46,7 @@ IDIOMAS = ("es", "en")
 def carpeta_de_trabajo() -> Path:
     """Carpeta temporal (configurable con SEPARADOR_TMP)."""
     base = os.environ.get("SEPARADOR_TMP") or os.path.join(tempfile.gettempdir(),
-                                                           "split-certificates-pdf")
+                                                           "pdf-split-certificates")
     ruta = Path(base)
     ruta.mkdir(parents=True, exist_ok=True)
     return ruta
@@ -375,7 +376,7 @@ class ServidorWeb:
 
 class _Manejador(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "SplitCertificatesPDF/" + __version__
+    server_version = "PDFSplitCertificates/" + __version__
 
     # --- utilidades ------------------------------------------------------
     @property
@@ -444,7 +445,7 @@ class _Manejador(BaseHTTPRequestHandler):
             if not self._token_ok(consulta):
                 return self._error(401, "Falta el token de la sesión.")
             return self._bytes(TIPOS[".html"], _leer_recurso("index.html"))
-        if ruta in ("/app.css", "/app.js", "/favicon.svg"):
+        if ruta in ("/app.css", "/app.js", "/favicon.svg", "/favicon.png"):
             return self._bytes(TIPOS[Path(ruta).suffix], _leer_recurso(ruta.lstrip("/")))
         if ruta.startswith("/idiomas/") and ruta.endswith(".json"):
             codigo = ruta[len("/idiomas/"):-len(".json")]

@@ -53,7 +53,7 @@ interfaz mantiene el texto original del HTML y sigue funcionando.
 
 ## 4. Reglas de traducción
 
-- No traduzcas el nombre del programa: **Split Certificates PDF**.
+- No traduzcas el nombre del programa: **PDF Split Certificates**.
 - Mantén las mayúsculas de los nombres de archivo generados y los valores
   técnicos (`_`, `.`, `auto`, `titulo`, `regex`).
 - Conserva los marcadores `{nombre}`, `{n}`, `{carpeta}`… exactamente igual.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Split Certificates PDF - lanzador para Linux
-# Uso:  ./split-certificates-pdf.sh [archivo.pdf ...]
+# PDF Split Certificates - lanzador para Linux
+# Uso:  ./pdf-split-certificates.sh [archivo.pdf ...]
 #       (o arrastra el PDF sobre el .sh desde tu gestor de archivos, si lo permite)
-# Si no tiene permiso de ejecución:  chmod +x split-certificates-pdf.sh
+# Si no tiene permiso de ejecución:  chmod +x pdf-split-certificates.sh
 
 cd "$(dirname "$0")" || exit 1
 export PYTHONUTF8=1
@@ -24,7 +24,7 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
-"$PY" split_certificates_pdf.py "$@"
+"$PY" pdf_split_certificates.py "$@"
 estado=$?
 
 if [ -t 0 ]; then

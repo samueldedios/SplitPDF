@@ -20,12 +20,22 @@ py -3 -m pip install --upgrade pyinstaller
 py build.py
 ```
 
-Genera `dist\Split_Certificates_PDF.exe`: un solo archivo, sin Python, con
+Genera `dist\PDF-Split_Certificates.exe`: un solo archivo, sin Python, con
 interfaz web y motor PDF incluidos.
 
-- Icono: `assets/split_certificates_pdf.ico`.
-- Versión y metadatos: `assets/version_info.txt` (ProductName «Split
-  Certificates PDF», versión 3.3.0.0).
+La variante en carpeta se compila con `--carpeta`:
+
+```powershell
+py build.py --carpeta
+```
+
+Genera `dist\PDF-Split_Certificates\` (ejecutable + `_internal\`) y
+`dist\PDF-Split_Certificates-portable.zip`. **Es la versión recomendada en
+Windows**: al no autoextraerse, evita la mayor parte de los avisos de antivirus.
+
+- Icono: `assets/pdf_split_certificates.ico`.
+- Versión y metadatos: `assets/version_info.txt` (ProductName «PDF Split
+  Certificates», versión 3.4.0.0).
 - **Aviso**: el `.exe` va sin firmar. Windows SmartScreen puede pedir
   confirmación («Más información» > «Ejecutar de todas formas») y algunos
   antivirus marcan los ejecutables de PyInstaller como sospechosos por
@@ -34,11 +44,10 @@ interfaz web y motor PDF incluidos.
 
 Para evitar esa clase de falsos positivos:
 
-1. **Firmar** el binario con un certificado Authenticode (OV/EV). Es la única
-   solución definitiva: `signtool sign /fd sha256 /tr <timestamp> /td sha256 /a dist\Split_Certificates_PDF.exe`.
-2. Distribuir una variante **`--onedir`** (carpeta con el `.exe` y las DLLs,
-   comprimida en ZIP): al no autoextraerse, los heurísticos de comportamiento
-   casi no la marcan.
+1. **Usar el ZIP en carpeta** (`--carpeta`): no hay autoextracción, así que el
+   heurístico de comportamiento no tiene qué marcar.
+2. **Firmar** el binario con un certificado Authenticode (OV/EV). Es la única
+   solución definitiva para SmartScreen: `signtool sign /fd sha256 /tr <timestamp> /td sha256 /a dist\PDF-Split_Certificates.exe`.
 3. Enviar el falso positivo a Microsoft (Microsoft Defender) y al fabricante
    del antivirus.
 
@@ -49,16 +58,16 @@ python3 -m pip install --upgrade pyinstaller
 python3 build.py
 ```
 
-Genera `dist/Split_Certificates_PDF` (binario de consola). Para repartirlo:
+Genera `dist/PDF-Split_Certificates` (binario de consola). Para repartirlo:
 
 ```bash
 # App bundle mínimo (opcional)
-pyinstaller --onefile --windowed --name "Split Certificates PDF" \
+pyinstaller --onefile --windowed --name "PDF Split Certificates" \
   --add-data "separador/web:separador/web" \
-  --icon assets/split_certificates_pdf.icns split_certificates_pdf.py
+  --icon assets/pdf_split_certificates.icns pdf_split_certificates.py
 
 # Comprimir conservando el permiso de ejecución
-ditto -c -k --keepParent dist/Split_Certificates_PDF Split_Certificates_PDF-macos-arm64.zip
+ditto -c -k --keepParent dist/PDF-Split_Certificates PDF-Split_Certificates-macos-arm64.zip
 ```
 
 Notas:
@@ -70,7 +79,7 @@ Notas:
   puede abrirlo con clic derecho > Abrir, o `xattr -d com.apple.quarantine`.
   Para distribución pública: firmar con Developer ID y notarizar
   (`xcrun notarytool submit … && xcrun stapler staple …`).
-- Alternativa sin binario: `chmod +x "Split Certificates PDF.command"` y usar el
+- Alternativa sin binario: `chmod +x "PDF Split Certificates.command"` y usar el
   lanzador que ejecuta el código con el Python del sistema.
 
 ## 4. Linux
@@ -80,26 +89,26 @@ python3 -m pip install --upgrade pyinstaller
 python3 build.py
 ```
 
-Genera `dist/Split_Certificates_PDF` y `dist/split-certificates-pdf-linux.tar.gz`
+Genera `dist/PDF-Split_Certificates` y `dist/pdf-split-certificates-linux.tar.gz`
 con el binario dentro (el `.tar.gz` conserva el permiso de ejecución).
 
 - Para que funcione en la mayoría de distribuciones, compila en una base
   antigua (el CI usa Ubuntu 22.04): las `glibc` nuevas no corren en sistemas
   viejos.
-- Alternativas: `pipx install .`, el lanzador `split-certificates-pdf.sh` o un
+- Alternativas: `pipx install .`, el lanzador `pdf-split-certificates.sh` o un
   paquete `AppImage`/`flatpak` (no incluido).
 
 ## 5. Publicar la versión
 
 1. Sube `__version__` y `version_info.txt`, y anota el cambio en `CHANGELOG.md`.
-2. Etiqueta y sube: `git tag -a v3.3 -m "Split Certificates PDF 3.3" && git push origin main --tags`.
+2. Etiqueta y sube: `git tag -a v3.3 -m "PDF Split Certificates 3.3" && git push origin main --tags`.
 3. El flujo `CI` compila los binarios y deja los artefactos:
-   `split-certificates-pdf-{windows-x64,linux-x64,macos-arm64,macos-x64}`.
+   `pdf-split-certificates-{windows-x64,linux-x64,macos-arm64,macos-x64}`.
 4. Crea la versión en GitHub y adjunta los binarios con nombres estables:
-   `Split_Certificates_PDF.exe`, `Split_Certificates_PDF-linux-x64.tar.gz`,
-   `Split_Certificates_PDF-macos-arm64.zip`, `Split_Certificates_PDF-macos-x64.zip`.
+   `PDF-Split_Certificates.exe`, `PDF-Split_Certificates-linux-x64.tar.gz`,
+   `PDF-Split_Certificates-macos-arm64.zip`, `PDF-Split_Certificates-macos-x64.zip`.
 5. Publica `SHA256SUMS.txt` para que cualquiera verifique la descarga:
 
    ```bash
-   sha256sum Split_Certificates_PDF* > SHA256SUMS.txt
+   sha256sum PDF-Split_Certificates* > SHA256SUMS.txt
    ```
