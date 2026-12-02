@@ -3,6 +3,26 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y
 versionado [SemVer](https://semver.org/lang/es/).
 
+## [4.0] - 2026-12-02
+
+### Añadido
+
+- **Pantalla de inicio** (solo mientras no hay archivos): titular, subtítulo, zona
+  de arrastre grande con botón **Elegir PDF…** y tres tarjetas que explican el
+  flujo. Al añadir un PDF se pasa a la pantalla de trabajo de siempre.
+- **Indicador de pasos** en la cabecera (`1 Elegir PDF · 2 Revisar nombres ·
+  3 Listo`) que avanza al añadir el PDF, al revisar y al terminar.
+- **Manual rápido** en el pie, dentro de la ventana y sin conexión.
+- «3 · Progreso y resultados»: progreso y tabla comparten tarjeta.
+
+### Cambiado
+
+- El distintivo de la cabecera dice **«100 % local»** en lugar de
+  «Navegador · local».
+- `.inicio` (sección) y la clase de estado del `body` ya no colisionan: el estado
+  ahora es `vista-inicio` (el `body` heredaba el `max-width` de la sección).
+- El pie queda siempre abajo aunque el contenido sea corto.
+
 ## [3.12] - 2026-12-02
 
 ### Añadido

@@ -21,6 +21,13 @@
       <p class="sub" id="subtitulo" data-i18n="app.subtitulo">Un PDF por participante, guardado junto al original.</p>
     </div>
   </div>
+  <nav class="pasos" aria-label="Pasos">
+    <span class="paso activo" id="paso-1"><span class="paso-num">1</span><span data-i18n="paso.elegir">Elegir PDF</span></span>
+    <span class="paso-linea" aria-hidden="true"></span>
+    <span class="paso" id="paso-2"><span class="paso-num">2</span><span data-i18n="paso.revisar">Revisar nombres</span></span>
+    <span class="paso-linea" aria-hidden="true"></span>
+    <span class="paso" id="paso-3"><span class="paso-num">3</span><span data-i18n="paso.listo">Listo</span></span>
+  </nav>
   <div class="acciones-cabecera">
     <span class="chip-local" id="chip-modo" title="Todo se procesa en tu equipo" data-i18n="cabecera.local">Local · sin internet</span>
     <label class="idioma">
@@ -38,6 +45,35 @@
 </header>
 
 <main id="principal" class="app">
+  <section id="inicio" class="inicio" aria-labelledby="inicio-titulo">
+    <h2 id="inicio-titulo" class="inicio-titulo" data-i18n="inicio.titulo">Un PDF por participante, en segundos</h2>
+    <p class="inicio-sub" data-i18n="inicio.subtitulo">Elige el PDF con todos los certificados. Detectamos el nombre de cada página y tú lo revisas antes de crear nada.</p>
+    <div id="zona-inicio" class="zona zona-grande" tabindex="0" role="button"
+         data-i18n-aria="zona.aria" aria-label="Elegir los PDF de certificados">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <strong data-i18n="inicio.arrastra">Arrastra aquí tu PDF de certificados</strong>
+      <span class="inicio-o" data-i18n="inicio.o">o</span>
+      <button type="button" id="elegir-inicio" class="boton-principal" data-i18n="inicio.elegir">Elegir PDF…</button>
+      <input type="file" id="archivos-inicio" accept="application/pdf,.pdf" multiple hidden>
+      <small class="inicio-nota" data-i18n="inicio.nota">Varios a la vez · los archivos se guardan junto al original · nada sale de tu equipo</small>
+    </div>
+    <div class="pasos-cards">
+      <div class="paso-card">
+        <span class="num" aria-hidden="true">1</span>
+        <div><h3 data-i18n="inicio.p1.titulo">Elige el PDF</h3><p data-i18n="inicio.p1.texto">El que exportaste de Word o InDesign, una página por persona.</p></div>
+      </div>
+      <div class="paso-card">
+        <span class="num" aria-hidden="true">2</span>
+        <div><h3 data-i18n="inicio.p2.titulo">Revisa los nombres</h3><p data-i18n="inicio.p2.texto">Corrige cualquier nombre directamente en la lista.</p></div>
+      </div>
+      <div class="paso-card">
+        <span class="num" aria-hidden="true">3</span>
+        <div><h3 data-i18n="inicio.p3.titulo">Crea los archivos</h3><p data-i18n="inicio.p3.texto">Uno por participante, verificado y con su nombre.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="trabajo" class="trabajo">
   <section class="columna">
     <section class="tarjeta tarjeta-archivos" aria-labelledby="t-pdf">
       <div class="tarjeta-cabecera">
@@ -142,15 +178,14 @@
   <section class="columna">
     <section id="progreso" class="tarjeta tarjeta-progreso" aria-labelledby="t-progreso">
       <div class="tarjeta-cabecera">
-        <h2 id="t-progreso" data-i18n="sec.progreso">3. Progreso</h2>
+        <h2 id="t-progreso" data-i18n="sec.progreso">3. Progreso y resultados</h2>
         <span id="fase" class="fase" data-i18n="fase.espera">en espera</span>
       </div>
       <pre id="consola" class="consola" aria-live="polite" data-i18n="consola.vacio">Aquí verás el avance página por página.</pre>
     </section>
 
-    <section id="resultados" class="tarjeta tarjeta-resultados" aria-labelledby="t-resultados">
+    <section id="resultados" class="tarjeta tarjeta-resultados">
       <div class="tarjeta-cabecera">
-        <h2 id="t-resultados" data-i18n="sec.resultados">4. Resultados</h2>
         <div class="acciones">
           <button type="button" id="abrir-carpeta" class="boton-secundario" hidden data-i18n="accion.abrir_carpeta">Abrir carpeta</button>
           <a id="descargar-zip" class="boton-secundario" href="#" download hidden>ZIP</a>
@@ -171,6 +206,7 @@
       <p id="avisos" class="avisos" hidden></p>
     </section>
   </section>
+  </div>
 </main>
 
 <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
@@ -209,6 +245,7 @@
 
 <footer class="pie">
   <span>PDF Split Certificates <span id="version">…</span> <button type="button" id="ver-novedades" class="enlace-boton" data-i18n="bienvenida.ver">Novedades</button></span>
+  <button type="button" id="manual" class="enlace-boton" data-i18n="manual.enlace">Manual</button>
   <button type="button" id="acerca" class="enlace-boton" data-i18n="acerca.enlace">Acerca de</button>
 </footer>
 

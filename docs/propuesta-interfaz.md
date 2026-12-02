@@ -95,6 +95,17 @@ ZIP/CSV, preferencias, CLI, API `separar_pdf`, empaquetado y CI.
 | C | Paso 2 (tabla editable, validación, volver/continuar) | 2–3 sesiones |
 | D | Paso 3, pulido, i18n (3 idiomas), docs y capturas | 2 sesiones |
 
+## 6. Estado (2026-12-02)
+
+- **3.11**: sistema visual (Inter, paleta, tarjetas) y correcciones de tema.
+- **3.12**: panel «Revisar nombres» con vista previa y nombres editables.
+- **4.0**: paridad visual A–F (pasos en la cabecera, pantalla de inicio, zona de
+  arrastre grande con botón, tarjetas de pasos, progreso y resultados unidos y
+  Manual en el pie).
+
+Queda pendiente, si se quiere, el asistente de tres **pantallas** con navegación
+(la versión actual resuelve los pasos en la misma ventana).
+
 ## 6. Recomendación
 
 Adoptar el **diseño** (asistente de 3 pasos) pero **reimplementado en la pila

@@ -47,10 +47,12 @@ funciona igual.
 > ejecuta el `.exe` que hay dentro. No se autoextrae en `%TEMP%`, que es lo que
 > dispara los avisos heurísticos.
 
-## 4. La ventana (3 pasos, una sola pantalla)
+## 4. La ventana (inicio y pantalla de trabajo)
 
-1. Abre el programa **sin argumentos**.
-2. Pulsa **Elegir PDF…**: se abre el diálogo del sistema y puedes seleccionar
+1. Abre el programa **sin argumentos**. Verás la pantalla de inicio con los tres
+   pasos (`1 Elegir PDF · 2 Revisar nombres · 3 Listo`) y, en el pie, **Manual**.
+2. Arrastra el PDF sobre la zona o pulsa **Elegir PDF…**: se abre el diálogo del
+   sistema y puedes seleccionar
    uno o varios archivos. Cada uno muestra su carpeta de origen.
    - Por defecto se guarda en `<nombre_del_pdf>_separados`, junto al original.
    - Marca **Sin subcarpeta** para dejar los PDF sueltos al lado del original.

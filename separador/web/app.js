@@ -280,6 +280,14 @@ function aplicarTema() {
 function pintarLista() {
   const lista = $("lista");
   lista.textContent = "";
+  const vacio = estado.entradas.length === 0;
+  document.body.classList.toggle("vista-inicio", vacio);
+  if (vacio) {
+    estado.finalizado = false;
+    marcarPaso(1);
+  } else if (!estado.finalizado) {
+    marcarPaso(2);
+  }
   $("vacio").hidden = estado.entradas.length > 0;
   $("contador").textContent = String(estado.entradas.length);
 
@@ -609,15 +617,21 @@ async function abrirCarpeta(carpeta) {
 }
 
 // --- eventos ----------------------------------------------------------------
-function conectar() {
-  const zona = $("zona");
-  const selector = $("archivos");
+function conectarZona(idZona, idSelector, idBoton) {
+  const zona = $(idZona);
+  const selector = $(idSelector);
   const elegir = () => { if (MODO === "escritorio") elegirNativo(); else selector.click(); };
 
-  zona.addEventListener("click", elegir);
+  zona.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    elegir();
+  });
   zona.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(); }
   });
+  if (idBoton) {
+    $(idBoton).addEventListener("click", (e) => { e.stopPropagation(); elegir(); });
+  }
   selector.addEventListener("change", () => { subirArchivos(selector.files); selector.value = ""; });
 
   for (const evento of ["dragenter", "dragover"]) {
@@ -636,12 +650,39 @@ function conectar() {
     if (estado.procesando) return;
     if (e.dataTransfer && e.dataTransfer.files.length) subirArchivos(e.dataTransfer.files);
   });
+}
+
+function marcarPaso(numero) {
+  for (const n of [1, 2, 3]) {
+    const paso = $("paso-" + n);
+    if (!paso) continue;
+    paso.classList.toggle("activo", n === numero);
+    paso.classList.toggle("hecho", n < numero);
+  }
+}
+
+function mostrarManual() {
+  abrirDialogo(t("manual.titulo"), [
+    { p: t("manual.intro") },
+    { h3: t("manual.paso1") }, { p: t("manual.paso1.texto") },
+    { h3: t("manual.paso2") }, { p: t("manual.paso2.texto") },
+    { h3: t("manual.paso3") }, { p: t("manual.paso3.texto") },
+    { h3: t("manual.opciones") }, { ul: [t("manual.opciones.a"), t("manual.opciones.b"),
+                                        t("manual.opciones.c")] },
+    { h3: t("manual.carpeta") }, { p: t("manual.carpeta.texto") },
+  ], t("dlg.cerrar"));
+}
+
+function conectar() {
+  conectarZona("zona", "archivos", null);
+  conectarZona("zona-inicio", "archivos-inicio", "elegir-inicio");
 
   $("idioma").addEventListener("change", (e) => cambiarIdioma(e.target.value));
   $("ver-novedades").addEventListener("click", () => mostrarBienvenida(true));
   $("dlg-extra").addEventListener("click", () => $("dialogo").close());
   $("destino-cambiar").addEventListener("click", cambiarCarpetaSalida);
   $("acerca").addEventListener("click", mostrarAcerca);
+  $("manual").addEventListener("click", mostrarManual);
   $("dlg-ok").addEventListener("click", () => $("dialogo").close());
   // Cerrar al pulsar fuera de la tarjeta (Esc ya lo cierra de forma nativa).
   $("dialogo").addEventListener("click", (evento) => {
@@ -802,6 +843,8 @@ function escuchar(id, paginas) {
       $("relleno").style.width = "100%";
       fase("fase.completado", "lista");
       $("estado").textContent = t("estado.fin", { n: datos.resumen.procesadas });
+      estado.finalizado = true;
+      marcarPaso(3);
       mostrarResultados(datos.resumen);
       mostrarExito(datos.resumen);
     } else if (datos.tipo === "error") {

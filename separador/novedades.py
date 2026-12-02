@@ -7,6 +7,25 @@ nueva al principio.
 
 NOVEDADES = [
     {
+        "version": "4.0",
+        "fecha": "2026-12-02",
+        "es": [
+            "Pantalla de inicio con el PDF, la revisión y la creación explicados en tres pasos.",
+            "Indicador de pasos en la cabecera y botón Elegir PDF en la zona de arrastre.",
+            "Manual rápido dentro de la ventana, sin internet.",
+        ],
+        "en": [
+            "Start screen explaining choose, review and create in three steps.",
+            "Step indicator in the header and a Choose PDF button in the drop zone.",
+            "Quick manual inside the window, no internet needed.",
+        ],
+        "pt": [
+            "Tela inicial explicando escolher, revisar e criar em três passos.",
+            "Indicador de passos na cabeceira e botão Escolher PDF na área de arraste.",
+            "Manual rápido dentro da janela, sem internet.",
+        ],
+    },
+    {
         "version": "3.12",
         "fecha": "2026-12-02",
         "es": [

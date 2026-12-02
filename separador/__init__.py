@@ -15,7 +15,7 @@ Uso como biblioteca:
 from .pdf.lector import PDF, PDFCifrado, PDFError
 from .servicio import Opciones, Resultado, separar_pdf, verificar_pdf
 
-__version__ = "3.12"
+__version__ = "4.0"
 
 __all__ = [
     "PDF",
